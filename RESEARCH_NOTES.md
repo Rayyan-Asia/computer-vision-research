@@ -48,10 +48,28 @@ Sources: Lecture 1 (project and paper review), Lecture 5 (baselines and project 
 - **Good contribution (Lecture 5)**: a motivated hypothesis, then an experiment, then validation. Not random tweaks. Valid types: reproduce and extend, combine two ideas, improve evaluation of under-studied work, propose a new task.
 - **Experiments have two parts (Lecture 7)**: (1) hyperparameter analysis on pretrained models, (2) model design modifications. Failed experiments are welcome in the presentations.
 - **Schedule (Lecture 7)**: choose the paper and idea within about 3 weeks of 21 Nov (about 12 Dec), then about 3 weeks to implement and experiment. Presentation 1 is 5 pages (idea and paper analysis); Presentation 2 is 8 pages, structured like a paper (abstract, introduction, methodology, results). Resources: single GPU / free Colab, pretrained models. Read about 3 papers a week.
-- **Open conflict**: "3 weeks to implement" is shorter than the project PDF's 3 Jan to 30 Jan window (about 4 weeks after the milestone). Follow the PDF dates, but confirm with the instructor.
+- **Open conflict** (partly resolved by the 29 Nov lecture, see 1c): "3 weeks to implement" is shorter than the project PDF's 3 Jan to 30 Jan window (about 4 weeks after the milestone). Follow the PDF dates, but confirm with the instructor.
 - Lecture 7 also asks me to rephrase any AI-written comparison text in Assignment 2. This lines up with the PDF's AI-use declaration.
 
 **How each topic fits these lecture requirements**: see the "Fit with lecture requirements" line in each ranked entry below.
+
+## 1c. Latest lecture: Transformers / ViT + project overview (Notion, read 2026-11-29)
+
+This lecture restated the project rules. It **confirms** most of the notes and changes four things.
+
+**Confirmed (no change needed)**
+- Individual project; paper from CVPR / ICCV / ECCV **2022-2026**; public code, preferably with a pretrained checkpoint; feasible without massive GPUs.
+- Deliverables and dates: 13 Dec 1-page abstract (CVPR template), 3 Jan 5-page critical review, 9 Jan 10-min presentation during lecture time, final 8-page report + code + 10-min talk. This matches the project PDF, so the Lecture 7 "5-page / 8-page presentation" wording is just these reports.
+- AI tool use is allowed but **must be cited** in the report.
+- "Choosing the right paper early is the most critical step. Take time and don't rush."
+
+**Changes**
+1. **Novel contribution is mandatory.** Evaluation alone is **not sufficient**; the project must include a modification (examples given: architecture change, loss change, combining two papers, hyper-parameter study). Pure robustness or latency analysis of a method does not qualify unless paired with a change. See the updated extension ideas in section 4.
+2. **Final deadline is 31 Jan**, "first day of exams", per this lecture, but **30 Jan** per the project PDF. Plan for **30 Jan** (the earlier date) and ask which is correct.
+3. **Midterm exam around 23 Jan** (last teaching day), plus two more assignments before the end of the semester (learning and advanced recent topics). That time is not in the effort estimates below, which assume the project is the only workload, so the real budget for the project in January is tighter.
+4. The milestone presentation on 9 Jan is called a "paper presentation (seminar)", which supports reading Stages 2 and 3 as the paper-analysis part. How it maps to the 15% / 35% weights is still unconfirmed.
+
+**Relevance to the topics**: the lecture covered self-attention (Q, K, V), multi-head attention, residual connections, feed-forward layers and Vision Transformers. ClearCLIP and SCLIP modify exactly these pieces of CLIP's ViT (last-layer residual, FFN, self-attention), so that lecture material helps with the review and with the exam. TDA, Tip-Adapter and PatchCore sit on frozen pretrained backbones and need less of it.
 
 ## 2. My constraints
 
@@ -82,7 +100,9 @@ Summary:
 
 **Caveat**: the PDF fixes the deliverables and dates, not the hours. The hour figures below are **my own rough estimates** (not from the professor and not measured), so treat them as planning ranges to correct after the first feasibility run.
 
-**Time available (from today, 2026-11-23)**: about 20 days to the proposal (13 Dec), about 6 weeks to the 5-page review (3 Jan), about 6.5 weeks to the milestone talk (9 Jan), and about 9.5 weeks to the final submission (30 Jan).
+**Note (2026-11-29)**: the hours below do not include the midterm (about 23 Jan) or the two further assignments mentioned in the latest lecture, so treat them as optimistic. The final deadline may also be 31 Jan rather than 30 Jan (see 1c).
+
+**Time available (from 2026-11-23)**: about 20 days to the proposal (13 Dec), about 6 weeks to the 5-page review (3 Jan), about 6.5 weeks to the milestone talk (9 Jan), and about 9.5 weeks to the final submission (30 Jan).
 
 **Fixed workload, the same for every topic (about 55-65 h total)**
 
@@ -312,7 +332,7 @@ Spread over about 9.5 weeks, roughly 85-100 h is about **9-10 h/week** (TDA) and
 - Cache eviction by entropy/confidence instead of simple replacement rules.
 - Class-imbalanced or non-i.i.d. (ordered/clustered) test streams. Hypothesis: TDA's gain over zero-shot CLIP shrinks under imbalanced streams, and a modified cache recovers it.
 - Sensitivity to cache size and thresholds; are gains concentrated on a few datasets?
-- Robustness on corrupted/OOD inputs; latency and memory cost of the cache.
+- Robustness on corrupted/OOD inputs; latency and memory cost of the cache. **Evaluation only is not enough (lecture of 29 Nov)**: use these as the motivation, then pair them with an actual change to the method (e.g. a cache variant that is more robust or cheaper).
 
 **ClearCLIP/SCLIP**
 - Combine the two last-layer modifications, or test them across CLIP backbones/resolutions.
@@ -329,7 +349,7 @@ Spread over about 9.5 weeks, roughly 85-100 h is about **9-10 h/week** (TDA) and
 - [ ] Open the final paper on openaccess.thecvf.com and confirm venue/year.
 - [ ] Skim key references (for TDA: CLIP, TPT, CoOp, Tip-Adapter).
 - [ ] Pick one gap and write one measurable hypothesis. Plan the two experiment parts (hyperparameter analysis, then design modification) and the KNN and random baselines the lectures require.
-- [ ] Ask the instructor: (a) what KNN / random baselines mean outside classification, (b) whether the 15% paper analysis is the Stage 2/3 deliverables, (c) which schedule applies (Lecture 7's 3+3 weeks or the PDF dates), (d) whether a review template is expected.
+- [ ] Ask the instructor: (a) what KNN / random baselines mean outside classification, (b) whether the 15% paper analysis is the Stage 2/3 deliverables, (c) whether the final deadline is 30 Jan (PDF) or 31 Jan (29 Nov lecture), (d) whether a review template is expected.
 - [ ] Write the 1-page abstract (due 13 Dec). Keep track of AI-tool use for the required declaration in later reports.
 - [ ] Mirror the final choice into the Notion course page.
 - [ ] Record dataset paths, seeds, and environment in a README once code is added.
@@ -337,7 +357,7 @@ Spread over about 9.5 weeks, roughly 85-100 h is about **9-10 h/week** (TDA) and
 ## 6. Sources
 
 - Project brief: `MSAI6330_project.pdf`; course outline: `../MSAI6330_Outline_1261.pdf`
-- Lecture notes: course Notion page (Lectures 1, 5, 7 for project guidance)
+- Lecture notes: course Notion page (Lectures 1, 5, 7 and the 29 Nov Transformers/ViT lecture for project guidance)
 - TDA: https://github.com/kdiAAA/TDA, https://kdiaaa.github.io/tda, https://openaccess.thecvf.com/content/CVPR2024/html/Karmanov_Efficient_Test-Time_Adaptation_of_Vision-Language_Models_CVPR_2024_paper.html
 - Tip-Adapter: https://github.com/gaopengcuhk/Tip-Adapter, https://www.ecva.net/papers/eccv_2022/papers_ECCV/html/154_ECCV_2022_paper.php
 - BoostAdapter (NeurIPS 2024, ineligible): https://proceedings.neurips.cc/paper_files/paper/2024/hash/7d60bfd8458b67acbbaf18b892338d00-Abstract.html
