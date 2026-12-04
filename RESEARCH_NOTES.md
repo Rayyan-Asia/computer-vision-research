@@ -2,6 +2,8 @@
 
 Last updated: 2026-12-04
 
+**Decision (4 Dec 2026): TDA is the chosen paper.** Experiments are planned on an NVIDIA laptop (RTX 3060, 6 GB); setup steps are in `tda/SETUP.md`.
+
 Visual companion (private page): [Paper Shortlist](https://claude.ai/artifact/5BswBCnAHqWUccPrf7GpWs): per-paper explainers, step-by-step slideshows, hyperparameter cards and a week-by-week work plan. Source copy: `.handoff/shortlist.html`.
 
 Legend: **[V]** = verified by web search this session. **[M]** = from memory / not confirmed, check before relying on it. **[!] DISCLAIMER** = I am not sure about the resource needs; test before committing.

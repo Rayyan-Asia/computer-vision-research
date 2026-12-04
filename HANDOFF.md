@@ -1,38 +1,41 @@
 # Handoff: MSAI6330 project, TDA reproduction
 
-Last updated: 2026-12-04 (night) · Branch: main · moving from the M1 Mac to an NVIDIA laptop (RTX 3060 6 GB)
+Last updated: 2026-12-04 (night) · Branch: main · Previous commit: 75d78f7 (this handoff is committed on top) · moving from the M1 Mac to an NVIDIA laptop (RTX 3060 6 GB)
 
 ## Instructions for the new session
 Read this whole file, then the files under "Read first". Check that the repository matches "Current state" (it may have changed since). Tell the user in a few lines where things stand, then carry on with "Resume here".
 
 ## Objectives
-- Individual project for Birzeit University MSAI6330 Computer Vision (master's). Pick a CVPR/ICCV/ECCV paper (2022–2026) that is simple, interesting, has official code and a public dataset, and runs on an Apple M1 Pro 16 GB or free Colab. Then critically review it, modify it, and evaluate against baselines.
+- Individual project for Birzeit University MSAI6330 Computer Vision (master's). Pick a CVPR/ICCV/ECCV paper (2022–2026) that is simple, interesting, has official code and a public dataset, and runs on modest hardware (originally an Apple M1 Pro 16 GB or free Colab; an NVIDIA RTX 3060 6 GB laptop is now also available). Then critically review it, modify it, and evaluate against baselines.
 - Deadlines (project PDF): **13 Dec 2026** 1-page abstract (CVPR template); 3 Jan 2027 5-page critical review; 9 Jan 10-minute talk; 30 Jan 8-page report + code + talk. The 29 Nov lecture says 31 Jan for the last one; plan for 30. Midterm about 23 Jan, plus two more assignments.
 - Hard requirements: a modification is mandatory (evaluation alone is not enough); at least one measurable hypothesis; KNN and random baselines; experiments in two parts (hyperparameter analysis, then design change); AI use declared (tool name and version, purpose, extent, how verified).
 
 ## Resume here
 Paper chosen: **TDA**. Goal now: run the vanilla official code, then improve it.
 
-1. On the NVIDIA laptop, follow `tda/SETUP.md` (not yet tested there; the OS of that laptop is not recorded).
-2. Run Oxford Pets and DTD with RN50, TDA and zero-shot, and compare with the README numbers listed in the setup file. Record time and GPU memory.
-3. Then pick one gap and one measurable hypothesis. Candidate on file: a calibrated cache-eviction rule raises accuracy by at least 1 point on a class-imbalanced stream at equal cache size (untested).
-4. Draft the 1-page abstract (due 13 Dec).
+1. On the NVIDIA laptop: `git pull` (or clone), then follow `tda/SETUP.md`. The steps are untested there and its operating system is not recorded; ask only if a command depends on it. If this session is on the Mac instead, see "Current state".
+2. Run Oxford Pets and DTD with RN50, TDA and zero-shot. Expected from the official README: Pets 82.97 zero-shot / 86.18 TDA; DTD 40.37 / 43.74. Record accuracy, wall-clock time, progress-bar images per second, peak GPU memory and library versions, and save them in the repo (for example `tda/results.md`).
+3. Use the measured speed to decide which further datasets to run (Caltech101 next; ImageNet variants use 64 views per image).
+4. Pick one gap and one measurable hypothesis. Candidate on file: a calibrated cache-eviction rule raises accuracy by at least 1 point on a class-imbalanced stream at equal cache size (untested).
+5. Draft the 1-page abstract (drafted 9 Dec, submitted 12 Dec, due 13 Dec).
 
 ## In progress
 TDA has not been run on any machine yet. No accuracy, time or memory has been measured.
 
 ## Done
-- `RESEARCH_NOTES.md`: ranked topics, effort estimates, lecture requirements (committed and pushed up to 715bc40). Venues for ClearCLIP/SCLIP (ECCV 2024) verified by web search.
-- `AGENTS.md` and the project PDF committed.
-- "Paper Shortlist" page, version 5: tabs for Overview, 7 papers, Work plan, Glossary. Each paper tab has a plain-language story, a step-by-step slideshow (47 steps total), building-block cards, hover definitions, and 44 hyperparameter cards with diagrams and longer explanations (plain words, mechanics, raise/lower, example).
-  - Verified: headless Chrome renders without console errors; slide diagrams were visually checked and overlaps fixed. The durable source copy was re-rendered on 4 Dec (TDA tab, no uncaught errors).
-  - Not verified: hover tooltips and slideshow Next/dots in a live browser; narrow phone layout.
-- 4 Dec handoff: `RESEARCH_NOTES.md` got the page link, the PatchCore repo path fix and a new date (uncommitted).
+- TDA chosen by the user (4 Dec).
+- `tda/` added: `SETUP.md`, `patches/wandb-optional.patch`, `configs_zeroshot/` (Pets, DTD, Caltech101 with both caches disabled). Patch verified to apply to commit e697fb0 and the patched file compiles. The zero-shot configs and setup commands have not been run.
+- `RESEARCH_NOTES.md`: ranked topics, effort, lecture requirements; now records the TDA decision. Its action-plan checklist still mentions M1/Colab.
+- `AGENTS.md` and the project PDF committed earlier.
+- "Paper Shortlist" page version 6 (TDA marked as chosen, feasibility step now points to the NVIDIA laptop). Checked in headless Chrome: overview, TDA and plan tabs render with no uncaught errors. Not checked: hover tooltips and slideshow controls in a live browser; narrow phone layout. The TDA tab's weaknesses and resources boxes still discuss M1/MPS porting.
+- Commit 75d78f7 pushed; this handoff is pushed in the following commit.
 
 ## Decisions and reasons
-- Ranking: 1 TDA (inference only, cheapest, easy to explain, many gaps); joint 2 ClearCLIP and SCLIP (one-layer change, visual, matches the ViT lecture; segmentation tooling and KNN baseline are awkward); 3 PatchCore (RAM and CUDA porting uncertain); 4 SmallCap/ConZIC (heaviest; contribution must stay vision-focused); 5 Tip-Adapter (easy but hard to argue originality); 6 Depth Anything (weak fit for KNN/random baselines, unclear modification).
-- Page UI: definitions show on hover/tap, not in a side column (user asked). Glossary CSS class is `.gterm` because `.gl` is already the chart grid-line class.
-- ConZIC and WinCLIP are not analysed on the page. WinCLIP has no official code.
+- **TDA** (rank 1): inference only, cheapest, easy to explain, many gaps. Backups: ClearCLIP/SCLIP, then PatchCore. Full ranking in `RESEARCH_NOTES.md`.
+- Run experiments on the NVIDIA laptop: the official code is CUDA-only, sweeps are repeated often, and the RTX 3060 can use the authors' PyTorch 1.12.1 / CUDA 11.3 stack. The Mac remains usable for writing code. Speed advantage is an estimate, not measured.
+- Keep the upstream clone out of git (`external/`) and store our changes as patches under `tda/`, so the vanilla code stays identifiable.
+- The only change to vanilla code so far is guarding `wandb.log`.
+- Page UI: definitions show on hover/tap, not in a side column (user asked). Glossary CSS class is `.gterm` because `.gl` is the chart grid-line class.
 
 ## Dead ends
 - Margin side notes for vocabulary: overlapped and the user preferred hover; removed.
@@ -51,7 +54,7 @@ TDA has not been run on any machine yet. No accuracy, time or memory has been me
 
 ## Open questions
 For the user:
-- Which operating system is on the NVIDIA laptop?
+- Operating system of the NVIDIA laptop (not recorded).
 For the instructor (not yet answered, as far as recorded):
 - What counts as KNN and random baselines outside classification?
 - Is the 15% "paper analysis" the same as the Stage 2/3 deliverables?
@@ -59,11 +62,11 @@ For the instructor (not yet answered, as far as recorded):
 - Is a specific review template expected?
 
 ## Current state
-- `main` holds the notes, this handoff, `.handoff/shortlist.html` and `tda/` (setup guide, patch, zero-shot configs).
-- Not in git (`external/` is ignored): the TDA clone, the Mac's Python environment, and datasets. They exist only on the Mac; on it, Oxford Pets and DTD are downloaded in `external/data/` and the wandb patch is applied in `external/TDA`.
-- Mac environment: Python 3.11, torch 2.15.0, torchvision 0.29.2, MPS available. Running on MPS would also require replacing the hard-coded `.cuda()` calls (not done).
-- Confirmed on the Mac (wandb 0.31.3): `wandb.log` without `wandb.init` raises an error, so the vanilla runner needs `tda/patches/wandb-optional.patch` when logging is off. The patch applies to commit e697fb0 and the file compiles; no end-to-end run.
-- The GitHub repository is public.
+- Repository https://github.com/Rayyan-Asia/computer-vision-research is **public** (checked 4 Dec; the user was told). Notion page IDs were removed from this file for that reason.
+- `main` holds the notes, this handoff, `.handoff/shortlist.html` and `tda/`. Nothing else uncommitted at handoff time.
+- Not in git (`external/` is ignored), Mac only: TDA clone at `external/TDA` (wandb patch applied), Python env `external/.venv` (3.11, torch 2.15.0, torchvision 0.29.2, MPS available), and Oxford Pets, DTD and the Caltech101 split file in `external/data/`. DTD and Pets download/extract reported OK; contents not otherwise validated.
+- Running on the Mac would also need every `.cuda()` replaced with a device switch and cache values cast to the CLIP weight dtype (not done).
+- No running processes or wakeups. The session auto-subscribed to the shortlist page on publish; nothing depends on it.
 
 ## Research and results
 - **Which papers qualify and fit?** Web search plus reading papers/repos. Full tables, effort estimates (TDA ~85–100 h, ClearCLIP/SCLIP ~85–107 h, PatchCore ~90–120 h, SmallCap/ConZIC ~95–130 h, Tip-Adapter ~80–92 h, Depth Anything ~85–118 h) are in `RESEARCH_NOTES.md`. Hours are estimates, not measured; they exclude midterm and extra assignments.
@@ -75,7 +78,11 @@ For the instructor (not yet answered, as far as recorded):
 - **Code findings to re-check before quoting:** TDA `caltech101.yaml` sets positive α = 5.0 vs 2.0 for ImageNet; TDA paper Eq. 4/6 double minus vs code that subtracts; negative-cache mask sign convention not confirmed; TDA normalised entropy maxes near 0.69 in code. ClearCLIP base config ships `model_type=vanilla`. SCLIP `logit_scale` 40 is code-only.
 - **PatchCore repo:** `amazon-research/...` returns HTTP 301 to `amazon-science/patchcore-inspection` (checked with curl, 4 Dec).
 - **Page explanations** (stories, slides, building blocks, parameter deep-dives) come from the assistant's general knowledge, not re-verified against the PDFs. Examples and many diagram numbers are illustrative. Check against the papers before reusing text in the abstract or review.
-- **Not measured:** runtime or memory of anything on M1/Colab.
+- **wandb crash (verified 4 Dec):** with wandb 0.31.3, `wandb.log` without `wandb.init` raises `wandb.errors.errors.Error: You must call wandb.init() before wandb.log()`, so vanilla TDA fails without `--wandb-log` although its README says the flag can be omitted. Not tested with the pinned 0.15.12.
+- **Zero-shot numbers:** the runner has no separate zero-shot output; disable both caches (`tda/configs_zeroshot/`).
+- **Speed comparison M1 vs RTX 3060:** estimate only (NVIDIA likely 2-4x on 64-view ImageNet variants, smaller gap on batch-size-1 datasets).
+- **Caltech101 download:** the data.caltech.edu archive returned HTTP 403 to curl; Pets (792 MB) and DTD (625 MB) links worked.
+- **Not measured:** accuracy, runtime or memory of TDA on any machine.
 
 ## Links and URLs
 Published page
@@ -85,7 +92,12 @@ This repository
 - https://github.com/Rayyan-Asia/computer-vision-research.git
 
 TDA (CVPR 2024)
-- https://github.com/kdiAAA/TDA : official code
+- https://github.com/kdiAAA/TDA : official code (pinned to e697fb0)
+- https://www.robots.ox.ac.uk/~vgg/data/pets/data/images.tar.gz : Oxford Pets images
+- https://www.robots.ox.ac.uk/~vgg/data/pets/data/annotations.tar.gz : Pets annotations (not downloaded; the loader reads only the split file)
+- https://www.robots.ox.ac.uk/~vgg/data/dtd/download/dtd-r1.0.1.tar.gz : DTD
+- https://data.caltech.edu/records/mzrjq-6wc02/files/caltech-101.zip : Caltech101 (403 to curl)
+- Google Drive split files: ids in `tda/SETUP.md`
 - https://kdiaaa.github.io/tda : project page
 - https://openaccess.thecvf.com/content/CVPR2024/html/Karmanov_Efficient_Test-Time_Adaptation_of_Vision-Language_Models_CVPR_2024_paper.html : paper
 - https://arxiv.org/abs/2403.18293 · https://arxiv.org/html/2403.18293v1
@@ -143,15 +155,15 @@ Rejected or side references
 - https://github.com/ZrrSkywalker/CaFo
 
 ## Artifacts
-- **Paper Shortlist** · https://claude.ai/artifact/5BswBCnAHqWUccPrf7GpWs · source `.handoff/shortlist.html` · to help the user choose a paper and plan the work · **already current** (live version 5, version id `1796068317-693a`, read 4 Dec; no project progress since it was published). To update: read the live version first, edit `.handoff/shortlist.html`, publish with that `url`. The file has no doctype wrapper on purpose (publishing adds it). Its header still says "Compiled 29 Nov 2026".
+- **Paper Shortlist** · https://claude.ai/artifact/5BswBCnAHqWUccPrf7GpWs · source `.handoff/shortlist.html` · paper analysis and work plan · **updated now** (version 6, id `1796404313-2259`). To update: read the live version first, edit the source file, publish with that `url`. No doctype wrapper on purpose.
 - **RESEARCH_NOTES.md** (repo document) · **updated now**, uncommitted.
 
 ## Read first
-- `RESEARCH_NOTES.md` : requirements, ranking, effort, per-topic plans.
-- `AGENTS.md` : commit authorship rules and compute limits.
+- `tda/SETUP.md` : how to run vanilla TDA on the NVIDIA laptop and the numbers to compare.
+- `RESEARCH_NOTES.md` : requirements, TDA gaps and hypothesis ideas.
+- `AGENTS.md` : commit authorship rules.
 - `MSAI6330_project.pdf` : the official brief and dates.
-- `.handoff/shortlist.html` : only when editing the page (about 220 KB; search it, don't read it whole). Paper data is in `PAPERS`, schedule in `WEEKS`/`BARS`/`MARKS`, slides in `DECKS`, parameter explanations in `DEEP`, glossary in `GL`.
-- `../MSAI6330_Outline_1261.pdf` : course outline, outside the repo.
+- `.handoff/shortlist.html` : only when editing the page (about 220 KB; search it, don't read it whole).
 
 ## Commands
 - Preview and test the page locally (set `OUT` to the session scratchpad):

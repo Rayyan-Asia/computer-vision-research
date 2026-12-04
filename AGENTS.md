@@ -16,4 +16,4 @@ The MSAI6330 project brief requires the final report to declare AI tool use (too
 
 - Course: MSAI6330 Computer Vision, Birzeit University. Individual project; the brief is `MSAI6330_project.pdf`.
 - Paper-selection research and plans live in `RESEARCH_NOTES.md`.
-- Compute is limited to an Apple M1 Pro with 16 GB RAM or a free Google Colab notebook. Prefer lightweight, inference-only approaches.
+- Compute is limited to an NVIDIA RTX 3060 (6 GB) laptop, an Apple M1 Pro with 16 GB RAM, or a free Google Colab notebook. Prefer lightweight, inference-only approaches.

@@ -173,7 +173,7 @@ dl.gdl{margin:0}dl.gdl div{padding:10px 0;border-bottom:1px solid var(--line)}dl
 <div class="wrap">
 <header class="top">
   <h1>Paper Shortlist</h1>
-  <p>MSAI6330 project candidates: what each paper is, the hyperparameters it uses and where we could improve them, and a work plan against the deadlines in the project PDF. Compiled 29 Nov 2026. Hover over (or tap) a dotted-underlined word to see what it means. The Glossary tab lists them all.</p>
+  <p>MSAI6330 project candidates: what each paper is, the hyperparameters it uses and where we could improve them, and a work plan against the deadlines in the project PDF. Compiled 29 Nov 2026, updated 4 Dec: TDA is the chosen paper. Hover over (or tap) a dotted-underlined word to see what it means. The Glossary tab lists them all.</p>
 </header>
 <nav class="tabs" aria-label="Sections"><div role="tablist" id="tablist"></div></nav>
 <main id="panels"></main>
@@ -398,7 +398,7 @@ const PAPERS=[
  {name:'backbone',value:'RN50 or ViT-B/16',src:'both',imp:'low',what:'Both backbones are supported by a command-line flag. TDA improves on zero-shot CLIP with each.',
   viz:[{type:'bars',kind:'measured',trim:true,labels:['CLIP RN50','TDA RN50','CLIP ViT-B/16','TDA ViT-B/16'],values:[56.63,61.03,64.59,67.53],mark:null,unit:'10-dataset average top-1 (%)',cap:'Paper Table 3.'}],
   idea:'Use RN50 for speed while developing, then confirm on ViT-B/16.'}],
- plan:{feasibility:'Clone kdiAAA/TDA. Replace the hard-coded .cuda() with a device switch (MPS or CPU). Run Pets or Caltech101 with RN50 and record time and memory.',baseline:'Zero-shot CLIP, a random baseline (1/N), a KNN baseline on CLIP image features with a few labelled samples, then original TDA.',sweep:'Positive capacity (1–6), α (0.5–5), β (1–9) and the entropy window on 2–3 small datasets.',modify:'Entropy- or confidence-aware eviction, or an adaptive entropy window. Test on class-imbalanced and ordered test streams.',hyp:'Replacing per-class lowest-entropy eviction with a calibrated variant raises accuracy by at least 1 point on a class-imbalanced stream, at equal cache size.'}},
+ plan:{feasibility:'On the NVIDIA laptop, follow tda/SETUP.md in the project repository: official code plus a small wandb fix. Run Oxford Pets and DTD with RN50, TDA and zero-shot, and record accuracy, time and GPU memory.',baseline:'Zero-shot CLIP, a random baseline (1/N), a KNN baseline on CLIP image features with a few labelled samples, then original TDA.',sweep:'Positive capacity (1–6), α (0.5–5), β (1–9) and the entropy window on 2–3 small datasets.',modify:'Entropy- or confidence-aware eviction, or an adaptive entropy window. Test on class-imbalanced and ordered test streams.',hyp:'Replacing per-class lowest-entropy eviction with a calibrated variant raises accuracy by at least 1 point on a class-imbalanced stream, at equal cache size.'}},
 
 /* ============================== ClearCLIP ============================== */
 {id:'clearclip',tab:'ClearCLIP',rank:2,title:'ClearCLIP: Decomposing CLIP Representations for Dense Vision-Language Inference',venue:'ECCV 2024',authors:'Lan et al.',
@@ -603,9 +603,9 @@ const PAPERS=[
 const DAY=86400000, T0=Date.UTC(2026,10,29), T1=Date.UTC(2027,0,31);
 const d=(m,dd,y=2026)=>Date.UTC(y,m-1,dd);
 const MARKS=[[d(12,13),'Dec 13 proposal',0,''],[d(1,3,2027),'Jan 3 review',1,''],[d(1,9,2027),'Jan 9 talk',2,''],[d(1,23,2027),'~Jan 23 midterm',1,'mid'],[d(1,30,2027),'Jan 30 final (PDF)',0,''],[d(1,31,2027),'Jan 31 per lecture',2,'dash']];
-const BARS=[['Feasibility run, pick paper',d(11,29),d(12,5),'s'],['1-page abstract',d(12,6),d(12,13),'s'],['Baseline reproduction',d(12,6),d(12,20),''],['Hyperparameter sweep',d(12,14),d(12,30),''],['5-page critical review',d(12,14),d(1,3,2027),'s'],['Milestone slides + rehearsal',d(1,1,2027),d(1,9,2027),'s'],['Implement modification',d(1,4,2027),d(1,14,2027),''],['Main experiments + ablations',d(1,10,2027),d(1,21,2027),''],['8-page final report',d(1,18,2027),d(1,29,2027),'s'],['Code cleanup, AI-use note, talk',d(1,25,2027),d(1,30,2027),'g']];
+const BARS=[['Pick paper (TDA), feasibility run',d(11,29),d(12,5),'s'],['1-page abstract',d(12,6),d(12,13),'s'],['Baseline reproduction',d(12,6),d(12,20),''],['Hyperparameter sweep',d(12,14),d(12,30),''],['5-page critical review',d(12,14),d(1,3,2027),'s'],['Milestone slides + rehearsal',d(1,1,2027),d(1,9,2027),'s'],['Implement modification',d(1,4,2027),d(1,14,2027),''],['Main experiments + ablations',d(1,10,2027),d(1,21,2027),''],['8-page final report',d(1,18,2027),d(1,29,2027),'s'],['Code cleanup, AI-use note, talk',d(1,25,2027),d(1,30,2027),'g']];
 const WEEKS=[
- ['W1','Nov 29 – Dec 5',10,'Run the feasibility test for the lead paper and one backup. Read the paper and three of its references. Decision gate on Dec 5.'],
+ ['W1','Nov 29 – Dec 5',10,'TDA chosen on Dec 4. Run its feasibility test on the NVIDIA laptop. Read the paper and three of its references.'],
  ['W2','Dec 6 – 12',10,'Fix the gap and the measurable hypothesis. Draft the abstract on Dec 9, review, submit on Dec 12 (due Dec 13). Start the baseline run.'],
  ['W3','Dec 13 – 19',10,'Baseline results on 2–3 datasets plus the random and KNN baselines. Read the code against the paper for the review.'],
  ['W4','Dec 20 – 26',9,'Hyperparameter sweep (part one of the experiments). Outline the 5-page review.'],
@@ -1409,7 +1409,7 @@ function rangeRows(){
 function overview(){
   return `<section>
   <h2>Where we stand</h2>
-  <p class="lead">Seven papers are analysed below, one tab each. TDA is the lead candidate because it needs no training and has the most room for a real modification. ClearCLIP and SCLIP are the first backups, then PatchCore.</p>
+  <p class="lead">TDA was chosen on 4 Dec because it needs no training and has the most room for a real modification. The next step is running the official code on an NVIDIA laptop (RTX 3060, 6 GB). The other papers analysed below are kept for reference, with ClearCLIP and SCLIP as the first backups.</p>
   <div class="grid2">
    <div class="box"><h3>Project PDF (the official source)</h3><ul class="tight">
     <li>Paper from CVPR, ICCV or ECCV, published 2022–2026, with a focused method that can be extended.</li>
@@ -1432,7 +1432,7 @@ function overview(){
   <div class="box">${rangeRows()}</div>
   <h2>Read this before choosing</h2>
   <div class="box warn"><ul class="tight">
-   <li><span class="disc">Disclaimer</span>No code has been run yet. Every “fits M1” statement is an expectation until the feasibility test in the work plan is done.</li>
+   <li><span class="disc">Disclaimer</span>As of 4 Dec the TDA code has been cloned but not run on any machine. Every “fits” statement about speed or memory is an expectation until the feasibility test is done.</li>
    <li>ConZIC and WinCLIP were looked at earlier but are not analysed here: ConZIC is NLP-heavy and WinCLIP has no official code.</li>
    <li>Where a number is marked “extracted summary” or “unverified”, it came from a fetched summary of the paper rather than the verbatim text. Check the PDF before quoting it in a report.</li>
    <li>Correction to my earlier notes: the PatchCore repo lives at amazon-science/patchcore-inspection.</li>
