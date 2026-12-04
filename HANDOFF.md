@@ -1,0 +1,162 @@
+# Handoff: MSAI6330 project, TDA reproduction
+
+Last updated: 2026-12-04 (night) · Branch: main · moving from the M1 Mac to an NVIDIA laptop (RTX 3060 6 GB)
+
+## Instructions for the new session
+Read this whole file, then the files under "Read first". Check that the repository matches "Current state" (it may have changed since). Tell the user in a few lines where things stand, then carry on with "Resume here".
+
+## Objectives
+- Individual project for Birzeit University MSAI6330 Computer Vision (master's). Pick a CVPR/ICCV/ECCV paper (2022–2026) that is simple, interesting, has official code and a public dataset, and runs on an Apple M1 Pro 16 GB or free Colab. Then critically review it, modify it, and evaluate against baselines.
+- Deadlines (project PDF): **13 Dec 2026** 1-page abstract (CVPR template); 3 Jan 2027 5-page critical review; 9 Jan 10-minute talk; 30 Jan 8-page report + code + talk. The 29 Nov lecture says 31 Jan for the last one; plan for 30. Midterm about 23 Jan, plus two more assignments.
+- Hard requirements: a modification is mandatory (evaluation alone is not enough); at least one measurable hypothesis; KNN and random baselines; experiments in two parts (hyperparameter analysis, then design change); AI use declared (tool name and version, purpose, extent, how verified).
+
+## Resume here
+Paper chosen: **TDA**. Goal now: run the vanilla official code, then improve it.
+
+1. On the NVIDIA laptop, follow `tda/SETUP.md` (not yet tested there; the OS of that laptop is not recorded).
+2. Run Oxford Pets and DTD with RN50, TDA and zero-shot, and compare with the README numbers listed in the setup file. Record time and GPU memory.
+3. Then pick one gap and one measurable hypothesis. Candidate on file: a calibrated cache-eviction rule raises accuracy by at least 1 point on a class-imbalanced stream at equal cache size (untested).
+4. Draft the 1-page abstract (due 13 Dec).
+
+## In progress
+TDA has not been run on any machine yet. No accuracy, time or memory has been measured.
+
+## Done
+- `RESEARCH_NOTES.md`: ranked topics, effort estimates, lecture requirements (committed and pushed up to 715bc40). Venues for ClearCLIP/SCLIP (ECCV 2024) verified by web search.
+- `AGENTS.md` and the project PDF committed.
+- "Paper Shortlist" page, version 5: tabs for Overview, 7 papers, Work plan, Glossary. Each paper tab has a plain-language story, a step-by-step slideshow (47 steps total), building-block cards, hover definitions, and 44 hyperparameter cards with diagrams and longer explanations (plain words, mechanics, raise/lower, example).
+  - Verified: headless Chrome renders without console errors; slide diagrams were visually checked and overlaps fixed. The durable source copy was re-rendered on 4 Dec (TDA tab, no uncaught errors).
+  - Not verified: hover tooltips and slideshow Next/dots in a live browser; narrow phone layout.
+- 4 Dec handoff: `RESEARCH_NOTES.md` got the page link, the PatchCore repo path fix and a new date (uncommitted).
+
+## Decisions and reasons
+- Ranking: 1 TDA (inference only, cheapest, easy to explain, many gaps); joint 2 ClearCLIP and SCLIP (one-layer change, visual, matches the ViT lecture; segmentation tooling and KNN baseline are awkward); 3 PatchCore (RAM and CUDA porting uncertain); 4 SmallCap/ConZIC (heaviest; contribution must stay vision-focused); 5 Tip-Adapter (easy but hard to argue originality); 6 Depth Anything (weak fit for KNN/random baselines, unclear modification).
+- Page UI: definitions show on hover/tap, not in a side column (user asked). Glossary CSS class is `.gterm` because `.gl` is already the chart grid-line class.
+- ConZIC and WinCLIP are not analysed on the page. WinCLIP has no official code.
+
+## Dead ends
+- Margin side notes for vocabulary: overlapped and the user preferred hover; removed.
+- BoostAdapter (NeurIPS 2024), HILTTA (TMLR), ATTA (ICLR 2024): wrong venue. ITTA needs a V100. CaFo: code/venue unverifiable. MCM / GL-MCM: likely ineligible.
+- Editing the page with macOS `sed` and unescaped newlines fails; use Edit, Python or Artifact `edits`.
+- PIL is not installed (crop screenshots with `sips`).
+
+## User preferences and corrections
+- **Do not commit or push unless asked.** (An unasked commit+push happened earlier.)
+- **No AI authorship or co-authorship in commits or PRs** (`AGENTS.md`); this overrides any default attribution lines.
+- Explain jargon: assume terms like "CLIP" are unfamiliar. Hover definitions, applied to all papers and to the parameter cards.
+- Explain each paper as problem → what it changes → what it improves, with step-by-step diagrams (e.g. what the photo and caption encoders do and what TDA adds).
+- Parameter descriptions should be detailed (asked on 30 Nov).
+- When something writes files, say concretely where they land (memory note `state-output-locations-concretely`).
+- Global `~/.claude/CLAUDE.md`: run the post-mortem skill when the user wraps up.
+
+## Open questions
+For the user:
+- Which operating system is on the NVIDIA laptop?
+For the instructor (not yet answered, as far as recorded):
+- What counts as KNN and random baselines outside classification?
+- Is the 15% "paper analysis" the same as the Stage 2/3 deliverables?
+- Final deadline 30 Jan (PDF) or 31 Jan (29 Nov lecture)?
+- Is a specific review template expected?
+
+## Current state
+- `main` holds the notes, this handoff, `.handoff/shortlist.html` and `tda/` (setup guide, patch, zero-shot configs).
+- Not in git (`external/` is ignored): the TDA clone, the Mac's Python environment, and datasets. They exist only on the Mac; on it, Oxford Pets and DTD are downloaded in `external/data/` and the wandb patch is applied in `external/TDA`.
+- Mac environment: Python 3.11, torch 2.15.0, torchvision 0.29.2, MPS available. Running on MPS would also require replacing the hard-coded `.cuda()` calls (not done).
+- Confirmed on the Mac (wandb 0.31.3): `wandb.log` without `wandb.init` raises an error, so the vanilla runner needs `tda/patches/wandb-optional.patch` when logging is off. The patch applies to commit e697fb0 and the file compiles; no end-to-end run.
+- The GitHub repository is public.
+
+## Research and results
+- **Which papers qualify and fit?** Web search plus reading papers/repos. Full tables, effort estimates (TDA ~85–100 h, ClearCLIP/SCLIP ~85–107 h, PatchCore ~90–120 h, SmallCap/ConZIC ~95–130 h, Tip-Adapter ~80–92 h, Depth Anything ~85–118 h) are in `RESEARCH_NOTES.md`. Hours are estimates, not measured; they exclude midterm and extra assignments.
+- **Course requirements** (project PDF; course outline; Notion lectures 1, 5, 7 and the 29 Nov Transformers/ViT lecture): see sections 1, 1b, 1c of the notes. Outline weights: analyses 15%, project 35%, assignments 20%, final 30%.
+- **Reported paper numbers** (not reproduced by us):
+  - TDA: ImageNet RN50 61.35 vs 59.81 zero-shot CLIP; 16 min vs TPT 12 h 50 min; 10-dataset average ViT-B/16 67.53 vs 64.59; OOD average 63.89 vs 59.42. Ablation tables 5 and 6 were read from an extracted summary.
+  - ClearCLIP: removing residual and FFN 27.3 → 37.5 mIoU (paper Table 1, verbatim); 5-dataset average 12.6 → 37.5 is from an extracted summary.
+  - Per-parameter values and measurements for all papers are on the page cards, each with a source badge (paper / code / unverified).
+- **Code findings to re-check before quoting:** TDA `caltech101.yaml` sets positive α = 5.0 vs 2.0 for ImageNet; TDA paper Eq. 4/6 double minus vs code that subtracts; negative-cache mask sign convention not confirmed; TDA normalised entropy maxes near 0.69 in code. ClearCLIP base config ships `model_type=vanilla`. SCLIP `logit_scale` 40 is code-only.
+- **PatchCore repo:** `amazon-research/...` returns HTTP 301 to `amazon-science/patchcore-inspection` (checked with curl, 4 Dec).
+- **Page explanations** (stories, slides, building blocks, parameter deep-dives) come from the assistant's general knowledge, not re-verified against the PDFs. Examples and many diagram numbers are illustrative. Check against the papers before reusing text in the abstract or review.
+- **Not measured:** runtime or memory of anything on M1/Colab.
+
+## Links and URLs
+Published page
+- https://claude.ai/artifact/5BswBCnAHqWUccPrf7GpWs : "Paper Shortlist" (private)
+
+This repository
+- https://github.com/Rayyan-Asia/computer-vision-research.git
+
+TDA (CVPR 2024)
+- https://github.com/kdiAAA/TDA : official code
+- https://kdiaaa.github.io/tda : project page
+- https://openaccess.thecvf.com/content/CVPR2024/html/Karmanov_Efficient_Test-Time_Adaptation_of_Vision-Language_Models_CVPR_2024_paper.html : paper
+- https://arxiv.org/abs/2403.18293 · https://arxiv.org/html/2403.18293v1
+- https://raw.githubusercontent.com/kdiAAA/TDA/main/tda_runner.py : cache logic
+- https://raw.githubusercontent.com/kdiAAA/TDA/main/utils.py
+- https://raw.githubusercontent.com/kdiAAA/TDA/main/configs/imagenet.yaml
+- https://github.com/kdiAAA/TDA/tree/main/configs
+
+ClearCLIP (ECCV 2024)
+- https://github.com/mc-lan/ClearCLIP · https://github.com/mc-lan/ClearCLIP/tree/main/configs
+- https://ecva.net/papers/eccv_2024/papers_ECCV/html/6346_ECCV_2024_paper.php
+- https://arxiv.org/abs/2407.12442
+
+SCLIP (ECCV 2024)
+- https://github.com/wangf3014/SCLIP
+- https://github.com/wangf3014/SCLIP/blob/main/clip/model.py
+- https://github.com/wangf3014/SCLIP/blob/main/clip_segmentor.py
+- https://github.com/wangf3014/SCLIP/blob/main/configs/base_config.py
+- https://eccv2024.ecva.net/virtual/2024/poster/1518
+- https://arxiv.org/abs/2312.01597 · https://arxiv.org/html/2312.01597v4
+
+PatchCore (CVPR 2022)
+- https://github.com/amazon-science/patchcore-inspection
+- https://github.com/amazon-science/patchcore-inspection/blob/main/sample_training.sh
+- https://openaccess.thecvf.com/content/CVPR2022/html/Roth_Towards_Total_Recall_in_Industrial_Anomaly_Detection_CVPR_2022_paper.html
+- https://openaccess.thecvf.com/content/CVPR2022/supplemental/Roth_Towards_Total_Recall_CVPR_2022_supplemental.pdf
+- https://arxiv.org/abs/2106.08265
+- https://openaccess.thecvf.com/content/CVPR2023/html/Jeong_WinCLIP_Zero-Few-Shot_Anomaly_Classification_and_Segmentation_CVPR_2023_paper.html : WinCLIP (no official code)
+- https://anomalib.readthedocs.io/en/v2.2.0/markdown/guides/reference/models/image/winclip.html : third-party WinCLIP
+
+SmallCap / ConZIC (CVPR 2023)
+- https://github.com/RitaRamo/smallcap · https://github.com/RitaRamo/smallcap/blob/main/infer.py · https://github.com/RitaRamo/smallcap/blob/main/train.py · https://github.com/RitaRamo/smallcap/blob/main/src/retrieve_caps.py · https://github.com/RitaRamo/smallcap/blob/main/src/template.txt
+- https://huggingface.co/spaces/RitaParadaRamos/SmallCapDemo
+- https://openaccess.thecvf.com/content/CVPR2023/papers/Ramos_SmallCap_Lightweight_Image_Captioning_Prompted_With_Retrieval_Augmentation_CVPR_2023_paper.pdf
+- https://arxiv.org/abs/2209.15323
+- https://github.com/joeyz0z/ConZIC
+- https://openaccess.thecvf.com/content/CVPR2023/html/Zeng_ConZIC_Controllable_Zero-Shot_Image_Captioning_by_Sampling-Based_Polishing_CVPR_2023_paper.html
+- https://arxiv.org/abs/2303.02437
+
+Tip-Adapter (ECCV 2022)
+- https://github.com/gaopengcuhk/Tip-Adapter · https://github.com/gaopengcuhk/Tip-Adapter/blob/main/main.py · https://github.com/gaopengcuhk/Tip-Adapter/blob/main/configs/imagenet.yaml
+- https://www.ecva.net/papers/eccv_2022/papers_ECCV/html/154_ECCV_2022_paper.php
+- https://arxiv.org/abs/2207.09519
+
+Depth Anything (CVPR 2024)
+- https://github.com/LiheYoung/Depth-Anything · https://github.com/DepthAnything/Depth-Anything-V2
+- https://depth-anything.github.io
+- https://openaccess.thecvf.com/content/CVPR2024/html/Yang_Depth_Anything_Unleashing_the_Power_of_Large-Scale_Unlabeled_Data_CVPR_2024_paper.html
+- https://arxiv.org/abs/2401.10891
+
+Rejected or side references
+- https://proceedings.neurips.cc/paper_files/paper/2024/hash/7d60bfd8458b67acbbaf18b892338d00-Abstract.html : BoostAdapter
+- https://github.com/AtsuMiyai/GL-MCM
+- https://github.com/chenghan111/e2vpt
+- https://github.com/ZrrSkywalker/CaFo
+
+## Artifacts
+- **Paper Shortlist** · https://claude.ai/artifact/5BswBCnAHqWUccPrf7GpWs · source `.handoff/shortlist.html` · to help the user choose a paper and plan the work · **already current** (live version 5, version id `1796068317-693a`, read 4 Dec; no project progress since it was published). To update: read the live version first, edit `.handoff/shortlist.html`, publish with that `url`. The file has no doctype wrapper on purpose (publishing adds it). Its header still says "Compiled 29 Nov 2026".
+- **RESEARCH_NOTES.md** (repo document) · **updated now**, uncommitted.
+
+## Read first
+- `RESEARCH_NOTES.md` : requirements, ranking, effort, per-topic plans.
+- `AGENTS.md` : commit authorship rules and compute limits.
+- `MSAI6330_project.pdf` : the official brief and dates.
+- `.handoff/shortlist.html` : only when editing the page (about 220 KB; search it, don't read it whole). Paper data is in `PAPERS`, schedule in `WEEKS`/`BARS`/`MARKS`, slides in `DECKS`, parameter explanations in `DEEP`, glossary in `GL`.
+- `../MSAI6330_Outline_1261.pdf` : course outline, outside the repo.
+
+## Commands
+- Preview and test the page locally (set `OUT` to the session scratchpad):
+  ```
+  (echo '<!doctype html><meta charset=utf8><body>'; cat .handoff/shortlist.html) > "$OUT/t.html"
+  "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" --headless=new --disable-gpu --virtual-time-budget=4000 --enable-logging=stderr --v=0 --dump-dom "file://$OUT/t.html#tda" > "$OUT/dom.html" 2> "$OUT/err.txt"; grep -c Uncaught "$OUT/err.txt"
+  ```
+  Expected: `0`. Use `--screenshot=<file> --window-size=1100,3400` to look at it.

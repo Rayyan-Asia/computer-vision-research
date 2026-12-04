@@ -1,0 +1,14 @@
+diff --git a/tda_runner.py b/tda_runner.py
+index a3a646a..07599ea 100644
+--- a/tda_runner.py
++++ b/tda_runner.py
+@@ -95,7 +95,8 @@ def run_test_tda(pos_cfg, neg_cfg, loader, clip_model, clip_weights):
+                 
+             acc = cls_acc(final_logits, target)  
+             accuracies.append(acc)
+-            wandb.log({"Averaged test accuracy": sum(accuracies)/len(accuracies)}, commit=True)
++            if wandb.run is not None:
++                wandb.log({"Averaged test accuracy": sum(accuracies)/len(accuracies)}, commit=True)
+ 
+             if i%1000==0:
+                 print("---- TDA's test accuracy: {:.2f}. ----\n".format(sum(accuracies)/len(accuracies)))
