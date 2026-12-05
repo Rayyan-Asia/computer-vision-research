@@ -2,7 +2,7 @@
 
 Last updated: 2026-12-04
 
-**Decision (4 Dec 2026): TDA is the chosen paper.** Experiments are planned on an NVIDIA laptop (RTX 3060, 6 GB); setup steps are in `tda/SETUP.md`.
+**Status (5 Dec 2026): the choice is open between TDA and ClearCLIP.** TDA was chosen on 4 Dec and reopened on 5 Dec; decide by 9 Dec. Experiments are planned on an NVIDIA laptop (RTX 3060, 6 GB); setup steps are in `tda/SETUP.md` and `clearclip/SETUP.md`.
 
 Visual companion (private page): [Paper Shortlist](https://claude.ai/artifact/5BswBCnAHqWUccPrf7GpWs): per-paper explainers, step-by-step slideshows, hyperparameter cards and a week-by-week work plan. Source copy: `.handoff/shortlist.html`.
 
@@ -348,8 +348,8 @@ Spread over about 9.5 weeks, roughly 85-100 h is about **9-10 h/week** (TDA) and
 
 ## 5. Action plan to the 13 Dec proposal
 
-- [ ] Clone TDA, set up the env on the NVIDIA laptop (`tda/SETUP.md`), run Oxford Pets and DTD end to end and record time and memory.
-- [ ] In parallel, run a quick feasibility test of one backup (ClearCLIP on VOC, or PatchCore on MVTec `bottle`).
+- [ ] Run ClearCLIP on VOC20 on the NVIDIA laptop (`clearclip/SETUP.md`) and record mIoU, time and memory.
+- [ ] Decide TDA or ClearCLIP by 9 Dec; if TDA, run Oxford Pets and DTD (`tda/SETUP.md`).
 - [ ] Open the final paper on openaccess.thecvf.com and confirm venue/year.
 - [ ] Skim key references (for TDA: CLIP, TPT, CoOp, Tip-Adapter).
 - [ ] Pick one gap and write one measurable hypothesis. Plan the two experiment parts (hyperparameter analysis, then design modification) and the KNN and random baselines the lectures require.
