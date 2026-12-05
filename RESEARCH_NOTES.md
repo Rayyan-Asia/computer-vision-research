@@ -1,6 +1,10 @@
 # MSAI6330 Computer Vision: Project Paper Selection Notes
 
-Last updated: 2026-11-23
+Last updated: 2026-12-04
+
+**Status (5 Dec 2026): the choice is open between TDA and ClearCLIP.** TDA was chosen on 4 Dec and reopened on 5 Dec; decide by 9 Dec. Experiments are planned on an NVIDIA laptop (RTX 3060, 6 GB); setup steps are in `tda/SETUP.md` and `clearclip/SETUP.md`.
+
+Visual companion (private page): [Paper Shortlist](https://claude.ai/artifact/5BswBCnAHqWUccPrf7GpWs): per-paper explainers, step-by-step slideshows, hyperparameter cards and a week-by-week work plan. Source copy: `.handoff/shortlist.html`.
 
 Legend: **[V]** = verified by web search this session. **[M]** = from memory / not confirmed, check before relying on it. **[!] DISCLAIMER** = I am not sure about the resource needs; test before committing.
 
@@ -229,7 +233,7 @@ Spread over about 9.5 weeks, roughly 85-100 h is about **9-10 h/week** (TDA) and
 - Backup in the same topic: WinCLIP (CVPR 2023) has no official code **[V]** (only third-party `anomalib`), so it is not recommended as the main paper.
 
 **References / links**
-- Code (official): https://github.com/amazon-research/patchcore-inspection
+- Code (official): https://github.com/amazon-science/patchcore-inspection
 - Paper: https://openaccess.thecvf.com/content/CVPR2022/html/Roth_Towards_Total_Recall_in_Industrial_Anomaly_Detection_CVPR_2022_paper.html
 - arXiv: https://arxiv.org/abs/2106.08265
 - WinCLIP: https://openaccess.thecvf.com/content/CVPR2023/html/Jeong_WinCLIP_Zero-Few-Shot_Anomaly_Classification_and_Segmentation_CVPR_2023_paper.html
@@ -344,8 +348,8 @@ Spread over about 9.5 weeks, roughly 85-100 h is about **9-10 h/week** (TDA) and
 
 ## 5. Action plan to the 13 Dec proposal
 
-- [ ] Clone TDA, set up the env on M1 (or Colab), run one small dataset (Pets or Caltech101) end to end and record time and memory.
-- [ ] In parallel, run a quick feasibility test of one backup (ClearCLIP on VOC, or PatchCore on MVTec `bottle`).
+- [ ] Run ClearCLIP on VOC20 on the NVIDIA laptop (`clearclip/SETUP.md`) and record mIoU, time and memory.
+- [ ] Decide TDA or ClearCLIP by 9 Dec; if TDA, run Oxford Pets and DTD (`tda/SETUP.md`).
 - [ ] Open the final paper on openaccess.thecvf.com and confirm venue/year.
 - [ ] Skim key references (for TDA: CLIP, TPT, CoOp, Tip-Adapter).
 - [ ] Pick one gap and write one measurable hypothesis. Plan the two experiment parts (hyperparameter analysis, then design modification) and the KNN and random baselines the lectures require.
@@ -361,7 +365,7 @@ Spread over about 9.5 weeks, roughly 85-100 h is about **9-10 h/week** (TDA) and
 - TDA: https://github.com/kdiAAA/TDA, https://kdiaaa.github.io/tda, https://openaccess.thecvf.com/content/CVPR2024/html/Karmanov_Efficient_Test-Time_Adaptation_of_Vision-Language_Models_CVPR_2024_paper.html
 - Tip-Adapter: https://github.com/gaopengcuhk/Tip-Adapter, https://www.ecva.net/papers/eccv_2022/papers_ECCV/html/154_ECCV_2022_paper.php
 - BoostAdapter (NeurIPS 2024, ineligible): https://proceedings.neurips.cc/paper_files/paper/2024/hash/7d60bfd8458b67acbbaf18b892338d00-Abstract.html
-- PatchCore: https://github.com/amazon-research/patchcore-inspection, https://openaccess.thecvf.com/content/CVPR2022/html/Roth_Towards_Total_Recall_in_Industrial_Anomaly_Detection_CVPR_2022_paper.html
+- PatchCore: https://github.com/amazon-science/patchcore-inspection, https://openaccess.thecvf.com/content/CVPR2022/html/Roth_Towards_Total_Recall_in_Industrial_Anomaly_Detection_CVPR_2022_paper.html
 - WinCLIP: https://openaccess.thecvf.com/content/CVPR2023/html/Jeong_WinCLIP_Zero-Few-Shot_Anomaly_Classification_and_Segmentation_CVPR_2023_paper.html
 - ClearCLIP: https://github.com/mc-lan/ClearCLIP (arXiv 2407.12442)
 - SCLIP: https://github.com/wangf3014/SCLIP (arXiv 2312.01597)
