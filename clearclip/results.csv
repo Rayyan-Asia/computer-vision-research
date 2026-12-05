@@ -1,0 +1,4 @@
+variant,mIoU,reference,difference,aAcc,mAcc,wall_s,peak_alloc_MB,peak_reserved_MB
+CLIP,41.78,41.8,-0.02,56.99,57.21,105.8,412,560
+attention only,75.74,,,83.79,88.32,103.8,412,560
+ClearCLIP,80.92,80.9,0.02,88.84,90.35,104.2,412,560

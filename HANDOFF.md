@@ -1,6 +1,6 @@
 # Handoff: MSAI6330 project, TDA or ClearCLIP
 
-Last updated: 2026-12-05 · Branch: main · Previous commit: 701d511 (this handoff is committed on top) · next session runs on the NVIDIA laptop (RTX 3060 6 GB)
+Last updated: 2026-12-05 (evening, NVIDIA laptop) · Branch: main · Previous commit: 701d511 (this handoff is committed on top) · next session runs on the NVIDIA laptop (RTX 3060 6 GB)
 
 ## Instructions for the new session
 Read this whole file, then the files under "Read first". Check that the repository matches "Current state" (it may have changed since). Tell the user in a few lines where things stand, then carry on with "Resume here".
@@ -11,19 +11,21 @@ Read this whole file, then the files under "Read first". Check that the reposito
 - Hard requirements: a modification is mandatory (evaluation alone is not enough); at least one measurable hypothesis; KNN and random baselines; experiments in two parts (hyperparameter analysis, then design change); AI use declared (tool name and version, purpose, extent, how verified).
 
 ## Resume here
-The paper choice is **open between TDA and ClearCLIP** (reopened 5 Dec; possible topic overlap, not confirmed). Keep other people out of anything written in this public repo.
+Both TDA and ClearCLIP were run on the NVIDIA laptop (Windows 11, RTX 3060 6 GB) on 5 Dec. The paper choice is **still open** between them (possible topic overlap, not confirmed). Keep other people out of anything written in this public repo.
 
-1. On the NVIDIA laptop: `git pull` (or clone), then follow `clearclip/SETUP.md`. Nothing in it has been run. The laptop's operating system is not recorded; ask only if a command depends on it. Data, CLIP weights and `external/` clones must be set up fresh there.
-2. Run VOC20 with `voc20_clip.py` and `voc20_clearclip.py` (targets 41.8 and 80.9 mIoU), then `voc20_attention_only.py`. Record mIoU, wall-clock time, peak GPU memory and library versions in `clearclip/results.md`.
-3. If installation (mmcv / MMSegmentation) still fails after about two days (around 7 Dec) and TDA is allowed, fall back to `tda/SETUP.md` (Pets and DTD, RN50; targets 82.97 → 86.18 and 40.37 → 43.74, zero-shot → TDA).
-4. Decide the paper by 9 Dec, pick one gap and one measurable hypothesis, draft the 1-page abstract (submit 12 Dec, due 13 Dec).
-   - ClearCLIP candidate: keeping a small share of the residual raises VOC20 mIoU by at least 1 point over ClearCLIP (may well fail: the paper favours full removal). Other candidate: apply the change to the last 2-3 blocks.
-   - TDA candidate: a calibrated cache-eviction rule raises accuracy by at least 1 point on a class-imbalanced stream at equal cache size.
+1. Decide the paper by 9 Dec, pick one gap and one measurable hypothesis, draft the 1-page abstract (submit 12 Dec, due 13 Dec).
+   - ClearCLIP candidate: keeping a small share of the residual raises VOC20 mIoU by at least 1 point over ClearCLIP (may well fail: the paper favours full removal). Other candidates: apply the change to the last 2-3 blocks; the `person` next to a larger object failure seen in the examples.
+   - TDA candidate: a calibrated cache-eviction rule raises accuracy by at least 1 point on a class-imbalanced stream at equal cache size. Note that TDA's gain over a same-prompt baseline was small here (below).
 
-## In progress
-Neither TDA nor ClearCLIP has been run on any machine. No accuracy, mIoU, time or memory has been measured.
+## Measured on 5 Dec (details in `tda/results.md` and `clearclip/results.md`)
+- ClearCLIP, VOC20 mIoU: CLIP 41.78 (paper 41.8), attention only 75.74, ClearCLIP 80.92 (paper 80.9). About 105 s per variant, 412 MB peak allocated.
+- TDA, RN50, zero-shot → TDA (README): Pets 85.83 → 85.88 (82.97 → 86.18), DTD 42.91 → 43.50 (40.37 → 43.74), Caltech101 87.79 → 89.53 (87.26 → 89.70). ViT-B/16: 89.10 → 89.53, 44.21 → 44.92, 93.87 → 94.00. About 50-80 s per run, at most 350 MB peak allocated.
+- The higher zero-shot baseline is partly due to dataset-specific prompts (`tda/prompt_check.py`, table in `tda/SETUP.md`); Caltech101 is not explained by it.
+- Each folder has its own `.venv` (Python 3.9.13), `requirements.txt` and executed notebook. Official clones and data are in `external/` (ignored); full logs are in `<folder>/logs/` (ignored).
+- Paper copies are in `papers/`.
 
 ## Done
+- 5 Dec, NVIDIA laptop: ran both notebooks, added paper copies, committed and pushed at the user's request. The notes below this line that say nothing has been run, or describe Mac-only state, are older.
 - TDA chosen on 4 Dec; reopened 5 Dec (TDA or ClearCLIP). No Mac port of TDA was made.
 - 5 Dec: added `clearclip/` (`SETUP.md`, `requirements-eval.txt`, three VOC20 configs). Checked on the Mac: packages resolve for Python 3.10 Windows and Linux with `uv pip compile` (mmcv not included in that check); configs load with mmengine 0.8.4; the mmcv index lists 2.0.1 cp310 wheels for Windows and Linux; the VOC2012 archive URL answers HTTP 200 (about 2 GB). Not checked: installation, evaluation.
 - `tda/` added (4 Dec): `SETUP.md`, `patches/wandb-optional.patch`, `configs_zeroshot/` (Pets, DTD, Caltech101 with both caches disabled). Patch verified to apply to commit e697fb0 and the patched file compiles. The zero-shot configs and setup commands have not been run.
