@@ -11,7 +11,7 @@ Read this whole file, then the files under "Read first". Check that the reposito
 - Hard requirements: a modification is mandatory (evaluation alone is not enough); at least one measurable hypothesis; KNN and random baselines; experiments in two parts (hyperparameter analysis, then design change); AI use declared (tool name and version, purpose, extent, how verified).
 
 ## Resume here
-The paper choice is **open between TDA and ClearCLIP** (reopened 5 Dec: the user thinks a classmate may be doing TDA; not confirmed). Leave classmates out of anything written in this public repo beyond what is needed.
+The paper choice is **open between TDA and ClearCLIP** (reopened 5 Dec; possible topic overlap, not confirmed). Keep other people out of anything written in this public repo.
 
 1. On the NVIDIA laptop: `git pull` (or clone), then follow `clearclip/SETUP.md`. Nothing in it has been run. The laptop's operating system is not recorded; ask only if a command depends on it. Data, CLIP weights and `external/` clones must be set up fresh there.
 2. Run VOC20 with `voc20_clip.py` and `voc20_clearclip.py` (targets 41.8 and 80.9 mIoU), then `voc20_attention_only.py`. Record mIoU, wall-clock time, peak GPU memory and library versions in `clearclip/results.md`.
@@ -56,7 +56,7 @@ Neither TDA nor ClearCLIP has been run on any machine. No accuracy, mIoU, time o
 
 ## Open questions
 For the instructor (not yet answered, as far as recorded):
-- Can two students use TDA with different modifications, or must the user pick another paper?
+- May a paper be shared between projects if the modifications differ?
 - What counts as KNN and random baselines outside classification (needed for ClearCLIP segmentation)?
 - Is the 15% "paper analysis" the same as the Stage 2/3 deliverables?
 - Final deadline 30 Jan (PDF) or 31 Jan (29 Nov lecture)?
