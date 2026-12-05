@@ -1,0 +1,25 @@
+# TDA (official code at e697fb0). Python 3.9, Windows or Linux, NVIDIA GPU.
+# Install from this folder:  python -m pip install -r requirements.txt
+--extra-index-url https://download.pytorch.org/whl/cu113
+torch==1.12.1+cu113
+torchvision==0.13.1+cu113
+
+# Imported by the official code (its requirements.txt also lists lint and
+# dataset packages the runs here do not import)
+numpy==1.26.4
+Pillow==10.4.0
+PyYAML==6.0.2
+ftfy==6.2.0
+regex==2023.8.8
+tqdm==4.66.5
+scipy==1.13.1
+gdown==5.2.0
+wandb==0.15.12
+setuptools<70
+
+# Notebook
+jupyterlab==4.2.5
+ipykernel==6.29.5
+nbconvert==7.16.4
+pandas==2.2.3
+matplotlib==3.7.2

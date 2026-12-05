@@ -1,7 +1,7 @@
 # Running ClearCLIP on the NVIDIA laptop (RTX 3060 6 GB)
 
 Official code: https://github.com/mc-lan/ClearCLIP, pinned here to commit `ad68a40`.
-**These steps have not been run on any machine.** Checked on the Mac (5 Dec 2026): the package list resolves for Python 3.10 on Windows and Linux (`uv pip compile`, without mmcv), and the three configs below load with `mmengine` 0.8.4. Run all commands from the root of this repository.
+Run on the NVIDIA laptop (Windows 11) on 5 Dec 2026; measured numbers are in `results.md`. Unless a section says otherwise, run commands from the root of this repository.
 
 ## 1. Get the code
 
@@ -12,20 +12,28 @@ git -C external/ClearCLIP checkout ad68a40
 
 No changes to the official code so far.
 
-## 2. Environment
+## 2. Environment (own venv in this folder)
 
-PyTorch 1.13.1 is the authors' version. The CUDA 11.7 build and the mmcv wheel index are our choice; the index lists mmcv 2.0.1 wheels for Python 3.10 on both Windows and Linux.
+Python 3.9. On Windows (PowerShell), from `clearclip/`:
 
 ```
-conda create -n clearclip python=3.10
-conda activate clearclip
-pip install torch==1.13.1+cu117 torchvision==0.14.1+cu117 --extra-index-url https://download.pytorch.org/whl/cu117
-pip install mmcv==2.0.1 -f https://download.openmmlab.com/mmcv/dist/cu117/torch1.13/index.html
-pip install -r clearclip/requirements-eval.txt
-python -c "import torch, mmcv, mmseg; print(torch.cuda.is_available(), torch.cuda.get_device_name(0), mmcv.__version__, mmseg.__version__)"
+py -3.9 -m venv .venv          # or the full path to a Python 3.9 python.exe
+.venv\Scripts\python -m pip install --upgrade pip
+.venv\Scripts\python -m pip install -r requirements.txt
+.venv\Scripts\python -m jupyter lab clearclip.ipynb
 ```
 
-Use `clearclip/requirements-eval.txt`, not the official `requirements.txt`: the official file pins `numpy==2.0.0` next to `torch==1.13.1` (expected to clash) and lists packages we leave out, including `horovod`, which compiles from source. If an import is missing, install that package at the official version and add it to our file.
+On Linux use `.venv/bin/python`. In VS Code, open `clearclip.ipynb` and pick the `clearclip/.venv` kernel.
+
+To run the whole notebook without opening it:
+
+```
+.venv\Scripts\python -m jupyter nbconvert --to notebook --execute --inplace --ExecutePreprocessor.timeout=3600 clearclip.ipynb
+```
+
+The notebook clones the official code, downloads missing data and writes `results.md`. The sections below are the same steps by hand.
+
+`requirements.txt` holds PyTorch 1.13.1 (the authors' version) with CUDA 11.7, mmcv 2.0.1 from the OpenMMLab index, and the official packages with the differences listed in the file. Use it instead of the official `requirements.txt`, which pins `numpy==2.0.0` next to `torch==1.13.1` and lists `horovod`, which compiles from source. We also pin `yapf==0.40.1`: newer releases make mmengine 0.8.4 fail while printing the config.
 
 ## 3. Data: PASCAL VOC 2012 (about 2 GB download)
 
