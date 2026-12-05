@@ -348,7 +348,7 @@ Spread over about 9.5 weeks, roughly 85-100 h is about **9-10 h/week** (TDA) and
 
 ## 5. Action plan to the 13 Dec proposal
 
-- [ ] Clone TDA, set up the env on M1 (or Colab), run one small dataset (Pets or Caltech101) end to end and record time and memory.
+- [ ] Clone TDA, set up the env on the NVIDIA laptop (`tda/SETUP.md`), run Oxford Pets and DTD end to end and record time and memory.
 - [ ] In parallel, run a quick feasibility test of one backup (ClearCLIP on VOC, or PatchCore on MVTec `bottle`).
 - [ ] Open the final paper on openaccess.thecvf.com and confirm venue/year.
 - [ ] Skim key references (for TDA: CLIP, TPT, CoOp, Tip-Adapter).

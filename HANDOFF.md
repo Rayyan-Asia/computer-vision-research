@@ -1,6 +1,6 @@
 # Handoff: MSAI6330 project, TDA reproduction
 
-Last updated: 2026-12-04 (night) · Branch: main · Previous commit: 75d78f7 (this handoff is committed on top) · moving from the M1 Mac to an NVIDIA laptop (RTX 3060 6 GB)
+Last updated: 2026-12-05 (morning) · Branch: main · Previous commit: c5b7409 (this handoff is committed on top) · next session runs on the NVIDIA laptop (RTX 3060 6 GB)
 
 ## Instructions for the new session
 Read this whole file, then the files under "Read first". Check that the repository matches "Current state" (it may have changed since). Tell the user in a few lines where things stand, then carry on with "Resume here".
@@ -13,7 +13,7 @@ Read this whole file, then the files under "Read first". Check that the reposito
 ## Resume here
 Paper chosen: **TDA**. Goal now: run the vanilla official code, then improve it.
 
-1. On the NVIDIA laptop: `git pull` (or clone), then follow `tda/SETUP.md`. The steps are untested there and its operating system is not recorded; ask only if a command depends on it. If this session is on the Mac instead, see "Current state".
+1. On the NVIDIA laptop: `git pull` (or clone), then follow `tda/SETUP.md`. The steps are untested there and its operating system is not recorded; ask only if a command depends on it. Data, CLIP weights and the `external/` clone must be set up fresh there.
 2. Run Oxford Pets and DTD with RN50, TDA and zero-shot. Expected from the official README: Pets 82.97 zero-shot / 86.18 TDA; DTD 40.37 / 43.74. Record accuracy, wall-clock time, progress-bar images per second, peak GPU memory and library versions, and save them in the repo (for example `tda/results.md`).
 3. Use the measured speed to decide which further datasets to run (Caltech101 next; ImageNet variants use 64 views per image).
 4. Pick one gap and one measurable hypothesis. Candidate on file: a calibrated cache-eviction rule raises accuracy by at least 1 point on a class-imbalanced stream at equal cache size (untested).
@@ -23,16 +23,16 @@ Paper chosen: **TDA**. Goal now: run the vanilla official code, then improve it.
 TDA has not been run on any machine yet. No accuracy, time or memory has been measured.
 
 ## Done
-- TDA chosen by the user (4 Dec).
+- TDA chosen by the user (4 Dec). On 5 Dec the user confirmed running it on the RTX 3060 laptop; no Mac port was made.
 - `tda/` added: `SETUP.md`, `patches/wandb-optional.patch`, `configs_zeroshot/` (Pets, DTD, Caltech101 with both caches disabled). Patch verified to apply to commit e697fb0 and the patched file compiles. The zero-shot configs and setup commands have not been run.
 - `RESEARCH_NOTES.md`: ranked topics, effort, lecture requirements; now records the TDA decision. Its action-plan checklist still mentions M1/Colab.
 - `AGENTS.md` and the project PDF committed earlier.
 - "Paper Shortlist" page version 6 (TDA marked as chosen, feasibility step now points to the NVIDIA laptop). Checked in headless Chrome: overview, TDA and plan tabs render with no uncaught errors. Not checked: hover tooltips and slideshow controls in a live browser; narrow phone layout. The TDA tab's weaknesses and resources boxes still discuss M1/MPS porting.
-- Commit 75d78f7 pushed; this handoff is pushed in the following commit.
+- Commits up to c5b7409 pushed. 5 Dec: answered questions on hardware load and the CLIP model; updated this handoff and the action plan in `RESEARCH_NOTES.md`.
 
 ## Decisions and reasons
 - **TDA** (rank 1): inference only, cheapest, easy to explain, many gaps. Backups: ClearCLIP/SCLIP, then PatchCore. Full ranking in `RESEARCH_NOTES.md`.
-- Run experiments on the NVIDIA laptop: the official code is CUDA-only, sweeps are repeated often, and the RTX 3060 can use the authors' PyTorch 1.12.1 / CUDA 11.3 stack. The Mac remains usable for writing code. Speed advantage is an estimate, not measured.
+- Run experiments on the NVIDIA laptop (confirmed by the user 5 Dec): the official code is CUDA-only, sweeps are repeated often, and the RTX 3060 can use the authors' PyTorch 1.12.1 / CUDA 11.3 stack. A Mac port was offered and not taken up. Speed advantage is an estimate, not measured.
 - Keep the upstream clone out of git (`external/`) and store our changes as patches under `tda/`, so the vanilla code stays identifiable.
 - The only change to vanilla code so far is guarding `wandb.log`.
 - Page UI: definitions show on hover/tap, not in a side column (user asked). Glossary CSS class is `.gterm` because `.gl` is the chart grid-line class.
@@ -63,9 +63,9 @@ For the instructor (not yet answered, as far as recorded):
 
 ## Current state
 - Repository https://github.com/Rayyan-Asia/computer-vision-research is **public** (checked 4 Dec; the user was told). Notion page IDs were removed from this file for that reason.
-- `main` holds the notes, this handoff, `.handoff/shortlist.html` and `tda/`. Nothing else uncommitted at handoff time.
-- Not in git (`external/` is ignored), Mac only: TDA clone at `external/TDA` (wandb patch applied), Python env `external/.venv` (3.11, torch 2.15.0, torchvision 0.29.2, MPS available), and Oxford Pets, DTD and the Caltech101 split file in `external/data/`. DTD and Pets download/extract reported OK; contents not otherwise validated.
-- Running on the Mac would also need every `.cuda()` replaced with a device switch and cache values cast to the CLIP weight dtype (not done).
+- `main` holds the notes, this handoff, `.handoff/shortlist.html` and `tda/`. Nothing else uncommitted after the handoff commit.
+- Not in git (`external/` is ignored), Mac only: TDA clone at `external/TDA` (at e697fb0, wandb patch applied, checked 5 Dec), Python env `external/.venv` (3.11, torch 2.15.0, torchvision 0.29.2, MPS available), and Oxford Pets, DTD and the Caltech101 split file in `external/data/` (`dtd_tmp/` holds a leftover 608 MB archive). DTD and Pets download/extract reported OK; contents not otherwise validated. No `~/.cache/clip` on the Mac.
+- Running on the Mac would also need the `.cuda()` calls in `utils.py` and `tda_runner.py` replaced with a device switch, the device passed to `clip.load`, and cache values cast to the CLIP weight dtype (not done).
 - No running processes or wakeups. The session auto-subscribed to the shortlist page on publish; nothing depends on it.
 
 ## Research and results
@@ -81,6 +81,7 @@ For the instructor (not yet answered, as far as recorded):
 - **wandb crash (verified 4 Dec):** with wandb 0.31.3, `wandb.log` without `wandb.init` raises `wandb.errors.errors.Error: You must call wandb.init() before wandb.log()`, so vanilla TDA fails without `--wandb-log` although its README says the flag can be omitted. Not tested with the pinned 0.15.12.
 - **Zero-shot numbers:** the runner has no separate zero-shot output; disable both caches (`tda/configs_zeroshot/`).
 - **Speed comparison M1 vs RTX 3060:** estimate only (NVIDIA likely 2-4x on 64-view ImageNet variants, smaller gap on batch-size-1 datasets).
+- **How heavy is CLIP?** (asked 5 Dec; answered from general knowledge, not checked): RN50 about 250 MB download, about 100M parameters, about 0.4 GB of full-precision weights; ViT-B/16 about 335 MB, about 150M, about 0.6 GB, 2-3x more work per image. Expected to fit 6 GB at batch size 1; not measured. TDA adds no trained network, only a feature cache on CLIP outputs.
 - **Caltech101 download:** the data.caltech.edu archive returned HTTP 403 to curl; Pets (792 MB) and DTD (625 MB) links worked.
 - **Not measured:** accuracy, runtime or memory of TDA on any machine.
 
@@ -155,8 +156,8 @@ Rejected or side references
 - https://github.com/ZrrSkywalker/CaFo
 
 ## Artifacts
-- **Paper Shortlist** · https://claude.ai/artifact/5BswBCnAHqWUccPrf7GpWs · source `.handoff/shortlist.html` · paper analysis and work plan · **updated now** (version 6, id `1796404313-2259`). To update: read the live version first, edit the source file, publish with that `url`. No doctype wrapper on purpose.
-- **RESEARCH_NOTES.md** (repo document) · **updated now**, uncommitted.
+- **Paper Shortlist** · https://claude.ai/artifact/5BswBCnAHqWUccPrf7GpWs · source `.handoff/shortlist.html` · paper analysis and work plan · **already current** (version 6, id `1796404313-2259`, live version id unchanged on 5 Dec; not republished). To update: read the live version first, edit the source file, publish with that `url`. No doctype wrapper on purpose.
+- **RESEARCH_NOTES.md** (repo document) · **updated now** (action plan points to the NVIDIA laptop), committed with this handoff.
 
 ## Read first
 - `tda/SETUP.md` : how to run vanilla TDA on the NVIDIA laptop and the numbers to compare.
