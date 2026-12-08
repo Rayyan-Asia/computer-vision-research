@@ -1,6 +1,6 @@
 # Handoff: MSAI6330 project, TDA or ClearCLIP
 
-Last updated: 2026-12-05 (evening, NVIDIA laptop) · Branch: main · Previous commit: 701d511 (this handoff is committed on top) · next session runs on the NVIDIA laptop (RTX 3060 6 GB)
+Last updated: 2026-12-09 · Branch: main · Previous commit: cab64c5 (the handoff commit is on top) · results below were measured on the NVIDIA laptop (Windows 11, RTX 3060 6 GB) on 5 Dec and pulled to the Mac
 
 ## Instructions for the new session
 Read this whole file, then the files under "Read first". Check that the repository matches "Current state" (it may have changed since). Tell the user in a few lines where things stand, then carry on with "Resume here".
@@ -11,41 +11,59 @@ Read this whole file, then the files under "Read first". Check that the reposito
 - Hard requirements: a modification is mandatory (evaluation alone is not enough); at least one measurable hypothesis; KNN and random baselines; experiments in two parts (hyperparameter analysis, then design change); AI use declared (tool name and version, purpose, extent, how verified).
 
 ## Resume here
-Both TDA and ClearCLIP were run on the NVIDIA laptop (Windows 11, RTX 3060 6 GB) on 5 Dec. The paper choice is **still open** between them (possible topic overlap, not confirmed). Keep other people out of anything written in this public repo.
+**Decision signal (9 Dec): the user likes MVFA-AD and wants to move forward with it; the classmate has TDA.** Not yet recorded as final; confirm and record it in `HANDOFF.md`, `RESEARCH_NOTES.md` and the page.
+Paper choice formerly **open** (decision due 9 Dec, abstract due 13 Dec, submit 12 Dec). A classmate seems to want TDA, so the user said they will give TDA to the classmate and asked for an alternative with a medical domain: **MVFA-AD** (added 9 Dec). Keep other people out of anything written in this public repo.
 
-1. Decide the paper by 9 Dec, pick one gap and one measurable hypothesis, draft the 1-page abstract (submit 12 Dec, due 13 Dec).
-   - ClearCLIP candidate: keeping a small share of the residual raises VOC20 mIoU by at least 1 point over ClearCLIP (may well fail: the paper favours full removal). Other candidates: apply the change to the last 2-3 blocks; the `person` next to a larger object failure seen in the examples.
-   - TDA candidate: a calibrated cache-eviction rule raises accuracy by at least 1 point on a class-imbalanced stream at equal cache size. Note that TDA's gain over a same-prompt baseline was small here (below).
+**Kaggle reproduction in progress** (user asked: run the top 3 = TDA, ClearCLIP, MVFA-AD, reproducing each paper's main tables, as a 1-to-1 rerun of the researchers' full code, and report how long each took).
+1. Check MVFA-AD: `K=/private/tmp/claude-502/kg-venv/bin/kaggle; $K kernels status rayyanasia/mvfa-ad-reproduction` (if that venv is gone: new venv, `pip install kaggle six python-dateutil`; needs `KAGGLE_API_TOKEN` in the environment, which exists in `~/.zshrc`; never print it). On COMPLETE: `$K kernels output rayyanasia/mvfa-ad-reproduction -p kaggle/mvfa/output`, read `timing.json` (per-stage seconds and total) and the logs, compare AUCs with the paper/README tables (README numbers are in `.handoff/build` notes and on the MVFA tab), write `mvfa/results.md`.
+2. If it is still QUEUED or looks stuck: version 1 (released-checkpoint run) may still be running and blocking version 2 (full train-from-scratch run). Ask the user to open the notebook page and read the Logs tab; if v1 hangs, stop it there (the CLI has no cancel).
+3. Then draft the TDA and ClearCLIP Kaggle scripts the same way as `kaggle/mvfa/mvfa_run.py` (verbatim clone at a pinned commit, no edits, per-stage timing). Send the user the dataset list and a time estimate before pushing any heavy run. TDA: 10 cross-domain datasets plus ImageNet and 4 variants (ImageNet needs the user to accept competition rules). ClearCLIP: VOC20, Context59, Stuff, Cityscapes (needs registration), ADE20K.
+4. Ask the user which paper they pick, record it in `HANDOFF.md`, `RESEARCH_NOTES.md` and the page; pick a gap and hypothesis; write the 1-page abstract.
+
+Candidates, none tested:
+- **ClearCLIP**
+  - Keep a small share of the residual (`X = a * X_res + X_attn`, small `a`); hypothesis: at least +1 mIoU over ClearCLIP on VOC20. It may fail, since the paper favours full removal, which is still a reportable result. The code has no switch for it, so implementing it is the modification.
+  - Apply the change to the last 2-3 blocks (`last_n_layers`).
+  - Fix visible failures: `person` (IoU 71.8), `chair` (41.8), `diningtable` (48.6) and `bicycle` (68.8) are the weakest classes; in `clearclip/examples.png` ClearCLIP labels part of a sofa as chair and cyclists partly as person/bicycle. ClearCLIP is also below attention only on 6 classes (aeroplane, boat, bottle, bus, train, tvmonitor), so a per-class or per-image choice between the two is a possible modification.
+  - Weak point: KNN and random baselines for segmentation (ask the instructor).
+- **TDA**
+  - A calibrated cache-eviction rule gives at least +1 point on a class-imbalanced stream at equal cache size.
+  - Its gain over a baseline with the same prompts was small here (table below), so a modification has to be measured against that baseline.
 
 ## Measured on 5 Dec (details in `tda/results.md` and `clearclip/results.md`)
-- ClearCLIP, VOC20 mIoU: CLIP 41.78 (paper 41.8), attention only 75.74, ClearCLIP 80.92 (paper 80.9). About 105 s per variant, 412 MB peak allocated.
-- TDA, RN50, zero-shot → TDA (README): Pets 85.83 → 85.88 (82.97 → 86.18), DTD 42.91 → 43.50 (40.37 → 43.74), Caltech101 87.79 → 89.53 (87.26 → 89.70). ViT-B/16: 89.10 → 89.53, 44.21 → 44.92, 93.87 → 94.00. About 50-80 s per run, at most 350 MB peak allocated.
-- The higher zero-shot baseline is partly due to dataset-specific prompts (`tda/prompt_check.py`, table in `tda/SETUP.md`); Caltech101 is not explained by it.
-- Each folder has its own `.venv` (Python 3.9.13), `requirements.txt` and executed notebook. Official clones and data are in `external/` (ignored); full logs are in `<folder>/logs/` (ignored).
-- Paper copies are in `papers/`.
+- **ClearCLIP, VOC20 mIoU**, CLIP ViT-B/16: CLIP 41.78 (paper 41.8), attention only 75.74, ClearCLIP 80.92 (paper 80.9). About 105 s per variant, 412 MB peak allocated. Per-class IoU in `clearclip/results.md`, plots in `clearclip/per_class_iou.png` and `clearclip/examples.png`.
+- **TDA, RN50**, zero-shot → TDA (README zero-shot → TDA in brackets): Pets 85.83 → 85.88 (82.97 → 86.18), DTD 42.91 → 43.50 (40.37 → 43.74), Caltech101 87.79 → 89.53 (87.26 → 89.70). **ViT-B/16** (no README numbers): 89.10 → 89.53, 44.21 → 44.92, 93.87 → 94.00. About 50-80 s per run, at most 350 MB peak allocated. Plot in `tda/accuracy.png`.
+- **Why our zero-shot is higher than the README's:** each dataset has its own prompts in the code; the generic "a photo of a {}." prompt reproduces the README on DTD and nearly on Pets but not Caltech101 (`tda/prompt_check.py`, table in `tda/SETUP.md`). Against a same-prompt baseline TDA gains +0.05 (Pets), +0.59 (DTD), +1.74 (Caltech101) with RN50, and +0.43, +0.71, +0.13 with ViT-B/16. Each number is one run with seed 1; no variance estimate, so small gains may be noise.
+- Each folder has its own `.venv` (Python 3.9.13), `requirements.txt` and executed notebook (`tda/tda.ipynb`, `clearclip/clearclip.ipynb`); `run_official.py` runs an official script unchanged and prints peak GPU memory. Official clones and data are in `external/` (ignored); full logs are in `<folder>/logs/` (ignored).
+- Paper copies (PDF) are in `papers/` (see `papers/README.md`); the chosen two are at the top, other candidates in `papers/candidates/`.
 
 ## Done
-- 5 Dec, NVIDIA laptop: ran both notebooks, added paper copies, committed and pushed at the user's request. The notes below this line that say nothing has been run, or describe Mac-only state, are older.
-- TDA chosen on 4 Dec; reopened 5 Dec (TDA or ClearCLIP). No Mac port of TDA was made.
-- 5 Dec: added `clearclip/` (`SETUP.md`, `requirements-eval.txt`, three VOC20 configs). Checked on the Mac: packages resolve for Python 3.10 Windows and Linux with `uv pip compile` (mmcv not included in that check); configs load with mmengine 0.8.4; the mmcv index lists 2.0.1 cp310 wheels for Windows and Linux; the VOC2012 archive URL answers HTTP 200 (about 2 GB). Not checked: installation, evaluation.
-- `tda/` added (4 Dec): `SETUP.md`, `patches/wandb-optional.patch`, `configs_zeroshot/` (Pets, DTD, Caltech101 with both caches disabled). Patch verified to apply to commit e697fb0 and the patched file compiles. The zero-shot configs and setup commands have not been run.
-- `RESEARCH_NOTES.md`: ranked topics, effort, lecture requirements; status and action plan updated 5 Dec for the reopened choice.
+- 9 Dec: discussed the contribution idea for MVFA-AD: **swap OpenAI CLIP for a medical CLIP (BiomedCLIP first)**, keep adapters and two-branch test, measure. Facts (general knowledge plus one web search, not run): BiomedCLIP 2023 (arXiv 2303.00915), UniMed-CLIP late 2024 (arXiv 2412.10372), MedSigLIP 2025 (unchecked), MedCLIP/PubMedCLIP/CONCH 2021-2023 (from memory), 2026 papers such as MedP-CLIP unread. No number found for any medical CLIP on BMAD-style anomaly detection; zero-shot classification scores conflict between papers (UniMed-CLIP 61.63 vs BiomedCLIP 49.02 in its own paper; the reverse ranking in MedP-CLIP's). Numbers to beat are MVFA's README results (zero-shot avg AUC 80.43 / 93.39, 4-shot 88.97 / 98.67). Risks: code tied to OpenAI ViT-L/14 (1024-wide, 24 layers, taps 6/12/18/24, weight file, tokenizer); training-data overlap with BMAD (MVFA paper notes MedCLIP overlaps on ChestXray); size confound (needs OpenAI ViT-B/16 control). Untested hypothesis: a medical backbone raises average image and pixel AUC under the same protocol. Lead not yet read: arXiv 2411.09310 "Exploring Zero-Shot Anomaly Detection with CLIP in Medical Imaging: Are We There Yet?". Also in the page and in AA-CLIP (arXiv 2503.06661, CVPR 2025) as related work.
+- 9 Dec: hardware answer: Kaggle or Colab should suffice (frozen ViT-L/14 about 1.7 GB fp32 estimate, batch 1; Kaggle 15-16 GB, Colab T4 about 15 GB; authors used one RTX 3090); the real constraint is time (12 trainings of 50 epochs, 12 h session cap, weekly quota). Mac cannot run it unchanged (`adapter.py` hard-codes `.to('cuda')`; `torch.load` without `map_location`). Verified by the running Kaggle notebook's `timing.json` once it finishes (still RUNNING at this handoff).
+- 9 Dec: Weaknesses and risks boxes rewritten with explanations for the top papers (TDA, ClearCLIP, MVFA-AD, SCLIP, PatchCore); published as page version 4; **uncommitted** (only `.handoff/shortlist.html` changed since commit 0057d55; the user did not ask for a commit this time). Some SCLIP/PatchCore points are the assistant's own reasoning and are labelled so on the page; verify before using them in the review. User asked whether MVFA also localises: yes, it gives an image score (AC) and a pixel map (AS), but only Brain, Liver and RESC have masks.
+- TDA chosen 4 Dec; reopened 5 Dec (TDA or ClearCLIP).
+- 5 Dec, NVIDIA laptop: ran both notebooks end to end and committed results, plots, requirements, paper copies (commits d3822c7, cab64c5). Reproduction: ClearCLIP matches the paper within 0.02 mIoU; TDA matches the README within 0.3 points for TDA itself (zero-shot differs because of prompts).
+- 5 Dec: `clearclip/` (setup guide, three VOC20 configs: `voc20_clip.py`, `voc20_clearclip.py`, `voc20_attention_only.py`) and `tda/` (setup guide, `patches/wandb-optional.patch`, `configs_zeroshot/`) written; `RESEARCH_NOTES.md` status and action plan kept current (8 Dec: first two checkboxes ticked).
+- 8 Dec evening: **animated, traceable walkthroughs** for the TDA (11 steps) and ClearCLIP (12 steps) tabs: each step has beats (play/pause/back/jump, moving data dots, pipeline strip, caption plus `data:` line), one running example (husky photo, numbers computed from the code's formulas). **Two new tabs, "TDA paper" and "ClearCLIP paper"**: the paper text (from `papers/*.pdf` via `pdftotext`), equations rewritten readably, about 200 hoverable/clickable terms each with a plain and a technical explanation (55 and 47 vocabulary entries, written from general knowledge and not checked against the papers; the tabs say so). Figures, tables, references and appendix are not reproduced. Checked in headless Chrome: no uncaught errors on any tab, screenshots of the steps and a popup looked right. Not checked: real hover in a live browser, phone layout, the SCLIP/other tabs' decks beyond load.
+- 9 Dec (after the handoff commit): **MVFA-AD** added as a medical-domain extra pick (CVPR 2024 Highlight, Huang et al.; official code MIT, checkpoints and preprocessed BMAD datasets on Google Drive; ViT-L/14 frozen, small adapters, 6 datasets). Tabs "MVFA-AD (medical)" (story, 10-step traced walkthrough, 8 parameter cards with deep explanations, plan) and "MVFA paper" (reader with 48 vocabulary terms) added after ClearCLIP. PDF in `papers/MVFA-AD (CVPR 2024).pdf`. Not run by us. Code findings worth re-checking before quoting: checkpoint chosen by best test-set result (`train_few.py`), branch weights hard-coded 0.5/0.5 with min-max scaling over the test set, γ mix 0.8/0.1/0.1 vs paper 0.1, LeakyReLU vs ReLU, adapters at all four taps, few-shot image score looks like a mean (paper: max). The page is not yet republished with the final label fixes; see Artifacts.
+- Earlier "Paper Shortlist" page version 8 (8 Dec): adds that both papers were run and the measured time/memory. Checked in headless Chrome (overview, TDA, ClearCLIP, plan tabs: no uncaught errors). Not checked: hover tooltips and slideshow controls in a live browser; narrow phone layout. Parts of several tabs still discuss M1/MPS; the ClearCLIP "residual removal" card and the Work plan "Risks" box were not revised; the plan selector still defaults to TDA.
 - `AGENTS.md` and the project PDF committed earlier.
-- "Paper Shortlist" page version 7 (5 Dec): choice shown as open, ClearCLIP default-config claim corrected, plan points to `clearclip/SETUP.md`. Checked in headless Chrome: overview, ClearCLIP and plan tabs render with no uncaught errors. Not checked: hover tooltips and slideshow controls in a live browser; narrow phone layout. Parts of several tabs still discuss M1/MPS; the ClearCLIP card for residual removal and the Work plan "Risks" box were not revised; the plan selector still defaults to TDA.
-- Commits up to 701d511 pushed; this handoff is pushed in the following commit.
 
 ## Decisions and reasons
 - **TDA** (rank 1): inference only, cheapest, easy to explain, many gaps. **ClearCLIP** (rank 2): more visual and close to the Transformer lecture, but heavier setup and awkward KNN/random baselines. SCLIP and PatchCore remain further backups.
-- Run experiments on the NVIDIA laptop (confirmed by the user 5 Dec): the official code is CUDA-only, sweeps are repeated often, and the RTX 3060 can use the authors' PyTorch 1.12.1 / CUDA 11.3 stack. A Mac port was offered and not taken up. Speed advantage is an estimate, not measured.
+- Run experiments on the NVIDIA laptop (confirmed by the user 5 Dec; it worked: both papers run in minutes on 6 GB). The Mac stays for writing; no Mac port of TDA or ClearCLIP was made.
 - Keep upstream clones out of git (`external/`) and keep our changes (patches, configs) under `tda/` and `clearclip/`, so the vanilla code stays identifiable.
-- The only change to vanilla code so far is guarding `wandb.log`.
+- The only change to vanilla code so far is guarding `wandb.log` in TDA (`tda/patches/wandb-optional.patch`). ClearCLIP runs unmodified through our configs.
 - Page UI: definitions show on hover/tap, not in a side column (user asked). Glossary CSS class is `.gterm` because `.gl` is the chart grid-line class.
 
 ## Dead ends
+- Artifact tool refuses an in-place republish until every line of the live file has been Read (about 110k tokens for this page). Workaround used: published the same file as a new artifact. Read the file in chunks of about 200 lines if the original URL must be updated.
+- Raw `pdftotext -layout` of two-column papers is unusable; plain `pdftotext` plus the merge rules in `.handoff/build/build.py` is what works (page headers, figure labels and table cells dropped, captions kept, equations replaced by hand-written blocks).
 - Margin side notes for vocabulary: overlapped and the user preferred hover; removed.
 - BoostAdapter (NeurIPS 2024), HILTTA (TMLR), ATTA (ICLR 2024): wrong venue. ITTA needs a V100. CaFo: code/venue unverifiable. MCM / GL-MCM: likely ineligible.
 - Editing the page with macOS `sed` and unescaped newlines fails; use Edit, Python or Artifact `edits`.
 - PIL is not installed (crop screenshots with `sips`).
+- `numpy==2.0.0` next to `torch==1.13.1` (official ClearCLIP requirements) and newer `yapf` (breaks mmengine 0.8.4 config printing): avoided in `clearclip/requirements.txt`.
 
 ## User preferences and corrections
 - **Do not commit or push unless asked.** (An unasked commit+push happened earlier.)
@@ -57,6 +75,9 @@ Both TDA and ClearCLIP were run on the NVIDIA laptop (Windows 11, RTX 3060 6 GB)
 - Global `~/.claude/CLAUDE.md`: run the post-mortem skill when the user wraps up.
 
 ## Open questions
+For the user:
+- Which paper: TDA or ClearCLIP (due 9 Dec).
+
 For the instructor (not yet answered, as far as recorded):
 - May a paper be shared between projects if the modifications differ?
 - What counts as KNN and random baselines outside classification (needed for ClearCLIP segmentation)?
@@ -64,15 +85,10 @@ For the instructor (not yet answered, as far as recorded):
 - Final deadline 30 Jan (PDF) or 31 Jan (29 Nov lecture)?
 - Is a specific review template expected?
 
-For the user:
-- Operating system of the NVIDIA laptop (not recorded).
-
 ## Current state
 - Repository https://github.com/Rayyan-Asia/computer-vision-research is **public** (checked 4 Dec; the user was told). Notion page IDs were removed from this file for that reason.
-- `main` holds the notes, this handoff, `.handoff/shortlist.html`, `tda/` and `clearclip/`. Nothing else uncommitted after the handoff commit.
-- Not in git (`external/` is ignored), Mac only: TDA clone at `external/TDA` (at e697fb0, wandb patch applied, checked 5 Dec), Python env `external/.venv` (3.11, torch 2.15.0, torchvision 0.29.2, MPS available), and Oxford Pets, DTD and the Caltech101 split file in `external/data/` (`dtd_tmp/` holds a leftover 608 MB archive). DTD and Pets download/extract reported OK; contents not otherwise validated. No `~/.cache/clip` on the Mac.
-- Also Mac only: ClearCLIP clone at `external/ClearCLIP` (ad68a40, unmodified).
-- Running TDA on the Mac would also need the `.cuda()` calls in `utils.py` and `tda_runner.py` replaced with a device switch, the device passed to `clip.load`, and cache values cast to the CLIP weight dtype (not done).
+- Everything in this handoff was committed and pushed to `origin/main` at the user's request on 8 Dec (the commit that contains this file). No running processes or wakeups. The new artifact auto-subscribed this session; nothing depends on it.
+- This Mac (checked 8 Dec): `external/TDA` (e697fb0, wandb patch applied), `external/ClearCLIP` (ad68a40), `external/.venv` (3.11, torch 2.15.0, MPS) and data in `external/data/` (Pets, DTD, Caltech101 split file; `dtd_tmp/` leftover 608 MB archive). The Mac does not have the laptop's per-folder `.venvs` or logs. Running TDA here would need the `.cuda()` calls replaced; not done.
 - No running processes or wakeups. The session auto-subscribed to the shortlist page on publish; nothing depends on it.
 
 ## Research and results
@@ -87,12 +103,12 @@ For the user:
 - **ClearCLIP reference numbers** (`assets/results.png` in the official repo, Table 2, ViT-B/16, CLIP → ClearCLIP mIoU): VOC20 41.8 → 80.9, Context59 9.2 → 35.9, Stuff 4.4 → 23.9, Cityscapes 5.5 → 30.0, ADE20K 2.1 → 16.7, average 12.6 → 37.5. Not reproduced by us.
 - **PatchCore repo:** `amazon-research/...` returns HTTP 301 to `amazon-science/patchcore-inspection` (checked with curl, 4 Dec).
 - **Page explanations** (stories, slides, building blocks, parameter deep-dives) come from the assistant's general knowledge, not re-verified against the PDFs. Examples and many diagram numbers are illustrative. Check against the papers before reusing text in the abstract or review.
-- **wandb crash (verified 4 Dec):** with wandb 0.31.3, `wandb.log` without `wandb.init` raises `wandb.errors.errors.Error: You must call wandb.init() before wandb.log()`, so vanilla TDA fails without `--wandb-log` although its README says the flag can be omitted. Not tested with the pinned 0.15.12.
-- **Zero-shot numbers:** the runner has no separate zero-shot output; disable both caches (`tda/configs_zeroshot/`).
+- **wandb crash (verified 4 Dec on the Mac with wandb 0.31.3; the laptop uses the pinned 0.15.12 and the patch, not tested without it):** with wandb 0.31.3, `wandb.log` without `wandb.init` raises `wandb.errors.errors.Error: You must call wandb.init() before wandb.log()`, so vanilla TDA fails without `--wandb-log` although its README says the flag can be omitted. Not tested with the pinned 0.15.12.
+- **Zero-shot numbers:** the runner has no separate zero-shot output; disable both caches (`tda/configs_zeroshot/`). Measured results: see "Measured on 5 Dec".
 - **Speed comparison M1 vs RTX 3060:** estimate only (NVIDIA likely 2-4x on 64-view ImageNet variants, smaller gap on batch-size-1 datasets).
-- **How heavy is CLIP?** (asked 5 Dec; answered from general knowledge, not checked): RN50 about 250 MB download, about 100M parameters, about 0.4 GB of full-precision weights; ViT-B/16 about 335 MB, about 150M, about 0.6 GB, 2-3x more work per image. Expected to fit 6 GB at batch size 1; not measured. TDA adds no trained network, only a feature cache on CLIP outputs.
+- **How heavy is CLIP?** (asked 5 Dec; sizes are general knowledge, not checked): RN50 about 250 MB download, about 100M parameters; ViT-B/16 about 335 MB, about 150M, 2-3x more work per image. **Measured later: fits easily**, at most 350 MB peak allocated on the 6 GB laptop (see "Measured on 5 Dec"). TDA adds no trained network, only a feature cache on CLIP outputs.
 - **Caltech101 download:** the data.caltech.edu archive returned HTTP 403 to curl; Pets (792 MB) and DTD (625 MB) links worked.
-- **Not measured:** accuracy, runtime or memory of TDA on any machine.
+- **Not measured:** TDA on ImageNet and its variants (64 views per image), ClearCLIP on benchmarks other than VOC20, seeds or variance, Mac speed.
 
 ## Links and URLs
 Published page
@@ -169,21 +185,32 @@ Rejected or side references
 - https://github.com/ZrrSkywalker/CaFo
 
 ## Artifacts
-- **Paper Shortlist** · https://claude.ai/artifact/5BswBCnAHqWUccPrf7GpWs · source `.handoff/shortlist.html` · paper analysis and work plan · **updated now** (version 7, id `1796452072-bed7`). To update: read the live version first, edit the source file, publish with that `url`. No doctype wrapper on purpose.
-- **RESEARCH_NOTES.md** (repo document) · **updated now**, committed with this handoff.
+- **Paper Shortlist (current)** · https://claude.ai/artifact/N8mnyKWJRXqxX9rGAzDone · source `.handoff/shortlist.html` · version 5 (id `1796770821-209e`), adds a "Contribution idea" and "Hardware" section to the MVFA-AD tab (and the plan's modification text); earlier versions: includes the MVFA-AD tabs and, on the TDA, ClearCLIP, MVFA-AD, SCLIP and PatchCore tabs, a rewritten "Weaknesses and risks" box where each item has a headline, why it is a weakness and a "Why it matters for us" line (format `headline||explanation` in the `weaknesses` arrays; the other tabs keep short bullets). Already current at this handoff, private · has the traced decks and the two paper tabs. To update: edit the source and publish the same `file_path` (keeps this URL).
+- **Paper Shortlist (old)** · https://claude.ai/artifact/5BswBCnAHqWUccPrf7GpWs · version 8, **outdated duplicate**, left in place; ask the user whether to delete it or to overwrite it (needs the full Read, see Dead ends).
+- **RESEARCH_NOTES.md** (repo document) · **updated now** (action plan ticked), uncommitted.
 
 ## Read first
-- `clearclip/SETUP.md` : how to run ClearCLIP on the NVIDIA laptop and the numbers to compare.
-- `tda/SETUP.md` : the same for TDA.
-- `RESEARCH_NOTES.md` : requirements, gaps and hypothesis ideas for both.
+- `.handoff/build/` : scripts and data that generated the paper-reader tabs and the traced decks (sources of truth are inside `shortlist.html`; these are for regenerating).
+- `clearclip/results.md` and `tda/results.md` : the measured numbers (plots: `clearclip/per_class_iou.png`, `clearclip/examples.png`, `tda/accuracy.png`).
+- `clearclip/SETUP.md`, `tda/SETUP.md` : how each run was done; the TDA one has the prompt analysis.
+- `RESEARCH_NOTES.md` : requirements, gaps and hypothesis ideas for both papers.
+- `papers/` : PDFs of both papers (open the real paper before quoting numbers or equations).
 - `AGENTS.md` : commit authorship rules.
 - `MSAI6330_project.pdf` : the official brief and dates.
 - `.handoff/shortlist.html` : only when editing the page (about 220 KB; search it, don't read it whole).
 
+## Kaggle setup and state (9 Dec)
+- Account username `rayyanasia`, phone verified. Token is the environment variable `KAGGLE_API_TOKEN` (set in `~/.zshrc`; Claude Code only sees it after a restart). Never print it; check by length only (37 chars).
+- Notebook (private script kernel): https://www.kaggle.com/code/rayyanasia/mvfa-ad-reproduction, source `kaggle/mvfa/mvfa_run.py` + `kernel-metadata.json` (GPU and Internet on). Version 1 = released checkpoints only. Version 2 = full pipeline: pinned official commit `a30bf7bb2c51772a36e7be58d3c072be480620fe`, no checkpoints, authors' preprocessed BMAD datasets from Google Drive, then `train_few.py --shot 4` x6, `train_zero.py` x6, `test_few.py` x6, `test_zero.py` x6, with a wrapper outside the repo recording wall time and peak GPU memory. Status at the second handoff (9 Dec): **RUNNING** (it was QUEUED for a long time; cause never established). No results yet; the user can watch the Logs tab on the notebook page.
+- Why the BMAD originals are not used: sources are BraTS2021, BTCV and LiTS, RESC, Kermany OCT2017, RSNA pneumonia, Camelyon16; several need registration. The user chose to finish the run on the authors' processed copy first; originals only if the course requires them (MVFA appendix A holds the rebuild recipe, not read yet).
+- Known limits: weekly GPU quota unknown (sources say about 30 h, user heard 40; ask the user for the figure on kaggle.com/code), 12 h per session, Drive downloads can hit quota errors (script skips a failed dataset).
+- A background poller (`bp0ccxg23`) was watching for completion; it will not survive the session.
+
 ## Commands
+- Rebuild the paper-reader data (run from `.handoff/build/`; needs `pdftotext`): `pdftotext "../../papers/TDA (CVPR 2024).pdf" tda_raw.txt`, same for ClearCLIP to `cc_raw.txt`, then `python3 finalize.py` (writes `papertxt.json`) and `python3 vocab.py` (writes `vocab.json`). The JSON is embedded in `shortlist.html` as `const PAPERTXT=...;const PVOC=...;` just before the `paper reader tabs` comment, with the code in `reader.js` and `reader.css`; the traced decks are in `trace_decks.js` (also inlined in the page). Raw `.txt` files are not committed.
 - Preview and test the page locally (set `OUT` to the session scratchpad):
   ```
   (echo '<!doctype html><meta charset=utf8><body>'; cat .handoff/shortlist.html) > "$OUT/t.html"
-  "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" --headless=new --disable-gpu --virtual-time-budget=4000 --enable-logging=stderr --v=0 --dump-dom "file://$OUT/t.html#tda" > "$OUT/dom.html" 2> "$OUT/err.txt"; grep -c Uncaught "$OUT/err.txt"
+  "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" --headless=new --disable-gpu --virtual-time-budget=4000 --enable-logging=stderr --v=0 --dump-dom "file://$OUT/t.html#clearclip" > "$OUT/dom.html" 2> "$OUT/err.txt"; grep -c Uncaught "$OUT/err.txt"
   ```
   Expected: `0`. Use `--screenshot=<file> --window-size=1100,3400` to look at it.

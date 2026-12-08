@@ -348,8 +348,9 @@ Spread over about 9.5 weeks, roughly 85-100 h is about **9-10 h/week** (TDA) and
 
 ## 5. Action plan to the 13 Dec proposal
 
-- [ ] Run ClearCLIP on VOC20 on the NVIDIA laptop (`clearclip/SETUP.md`) and record mIoU, time and memory.
-- [ ] Decide TDA or ClearCLIP by 9 Dec; if TDA, run Oxford Pets and DTD (`tda/SETUP.md`).
+- [x] Run ClearCLIP on VOC20 on the NVIDIA laptop (`clearclip/SETUP.md`) and record mIoU, time and memory. Done 5 Dec: see `clearclip/results.md`.
+- [x] Run TDA on Oxford Pets, DTD and Caltech101 (`tda/SETUP.md`). Done 5 Dec: see `tda/results.md`.
+- [ ] Decide TDA or ClearCLIP by 9 Dec.
 - [ ] Open the final paper on openaccess.thecvf.com and confirm venue/year.
 - [ ] Skim key references (for TDA: CLIP, TPT, CoOp, Tip-Adapter).
 - [ ] Pick one gap and write one measurable hypothesis. Plan the two experiment parts (hyperparameter analysis, then design modification) and the KNN and random baselines the lectures require.

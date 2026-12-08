@@ -12,3 +12,4 @@ datasets/
 graphify-out/
 external/
 logs/
+.handoff/build/*_raw.txt
