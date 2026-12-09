@@ -14,3 +14,7 @@ external/
 logs/
 .handoff/build/*_raw.txt
 kaggle/mvfa/output_v2/MVFA-AD/
+# failed, superseded or partial Kaggle outputs (see kaggle/OUTPUTS.md)
+kaggle/clearclip/output/
+kaggle/clearclip/output_v3/
+kaggle/mvfa/output_v2/
