@@ -1,6 +1,6 @@
 # Handoff: MSAI6330 project (MVFA-AD leading; TDA and ClearCLIP reproduced)
 
-Last updated: 2026-12-09 21:50 EET · Branch: main · HEAD: b2893d4 (plus uncommitted page and handoff changes)
+Last updated: 2026-12-09 21:50 EET · Branch: main · HEAD: the commit that updates this file, on top of 0c52793
 
 ## Instructions for the new session
 Read this whole file, then the files under "Read first". Check that the repository matches "Current state" (it may have changed since). Tell the user in a few lines where things stand, then carry on with "Resume here" without waiting to be asked.
@@ -13,8 +13,7 @@ Read this whole file, then the files under "Read first". Check that the reposito
 ## Resume here
 1. **Check the one open run:** `K=/private/tmp/claude-502/kg-venv/bin/kaggle; $K kernels status rayyanasia/mvfa-ad-reproduction` (if the venv is gone: `python3 -m venv <dir>; <dir>/bin/pip install kaggle six python-dateutil`). When done: `$K kernels output rayyanasia/mvfa-ad-reproduction/4 -p kaggle/mvfa/output_v4`, read `timing.json` and `log_train_few_Brain.txt` / `log_test_few_Brain.txt` (never trust the status field alone), add the measured training time and AUC to `mvfa/results.md`, to the MVFA entry of `REPRO` in `.handoff/shortlist.html` (and republish), and to `kaggle/BLOCKERS.md` if it failed.
 2. Ask the user for the Kaggle weekly GPU quota, then decide how much more MVFA-AD training to run (edit `OBJS`, `RUN_FEW`, `RUN_ZERO` at the top of `kaggle/mvfa/mvfa_run.py`; zero-shot training needs all six datasets).
-3. Ask whether to commit and push the uncommitted changes (see Current state).
-4. Confirm the paper choice: on 9 Dec the user liked **MVFA-AD** and gave TDA to a classmate, but has not stated it as final. Record it in this file, `RESEARCH_NOTES.md` and the page; pick a gap and hypothesis (backbone swap below); write the 1-page abstract. Keep other people out of anything written in this public repo.
+3. Confirm the paper choice: on 9 Dec the user liked **MVFA-AD** and gave TDA to a classmate, but has not stated it as final. Record it in this file, `RESEARCH_NOTES.md` and the page; pick a gap and hypothesis (backbone swap below); write the 1-page abstract. Keep other people out of anything written in this public repo.
 
 ## Done
 - 29 Nov to 5 Dec: shortlist and research notes; TDA and ClearCLIP reproduced on the RTX 3060 (numbers below).
@@ -67,12 +66,12 @@ Candidates, none tested:
 - Global `~/.claude/CLAUDE.md`: run the post-mortem skill when the user wraps up.
 
 ## Open questions
-For the user: final paper choice; Kaggle GPU quota left; whether to commit the page changes; whether to delete or overwrite the old duplicate page; whether `kaggle/mvfa/output_v2/` (5.7 GB) can go once its checkpoints are copied elsewhere.
+For the user: final paper choice; Kaggle GPU quota left; whether to delete or overwrite the old duplicate page; whether `kaggle/mvfa/output_v2/` (5.7 GB) can go once its checkpoints are copied elsewhere.
 
 For the instructor (not answered, as far as recorded): may a paper be shared between projects if the modifications differ; what counts as KNN and random baselines outside classification; is the 15% "paper analysis" the same as Stage 2/3; 30 or 31 Jan; is a review template expected.
 
 ## Current state
-- Uncommitted: `.handoff/shortlist.html` (reproduction sections, published as version 9) and this `HANDOFF.md`. Last pushed commit `b2893d4`.
+- Everything tracked is committed and pushed (9 Dec, the page's reproduction sections and this handoff included).
 - **History was squashed on 9 Dec** at the user's request: 29 commits became 6, identical file tree, authored and committed only by Rayyan-Asia, no AI attribution lines (the old root commit's Co-Authored-By trailer is gone); force-pushed. Backups: local branch `backup/pre-squash-2026-12-09` and `../research-repo-backup-2026-12-09.bundle` (outside the repo, 78 MB). Older commit hashes quoted anywhere refer to the old history.
 - Repository https://github.com/Rayyan-Asia/computer-vision-research is **public**.
 - Running at handoff: Kaggle `mvfa-ad-reproduction` version 4 (Brain-only few-shot training from scratch, started about 21:00 EET). A session-only cron job (`4eb2bc4a`, twice an hour) was watching; it does not survive the session. No local background processes.
