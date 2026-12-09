@@ -1,0 +1,39 @@
+{
+ "times_s": {
+  "env": 41,
+  "code": 3,
+  "data_voc": 59,
+  "data_ade20k": 30,
+  "data_coco": 672,
+  "data_coco_object": 1,
+  "eval_voc20_clip": 148,
+  "eval_voc20_attention_only": 147,
+  "eval_voc20_clearclip": 147,
+  "eval_voc21_clip": 150,
+  "eval_voc21_clearclip": 148,
+  "eval_coco_stuff164k_clip": 566,
+  "eval_coco_stuff164k_clearclip": 559,
+  "eval_ade20k_clip": 208,
+  "eval_ade20k_clearclip": 206
+ },
+ "status": {
+  "env": "ok",
+  "code": "ok",
+  "data_voc": "ok",
+  "data_ade20k": "ok",
+  "data_coco": "ok",
+  "data_coco_object": "failed: FAILED: cd /tmp/cc/ClearCLIP && /tmp/cc/venv/bin/python datasets/cvt_coco_object.py /tmp/cc/data/coco_stuff164k -o /tmp/cc/data/coco_object 2>&1 | tail -3",
+  "eval_voc20_clip": "ok",
+  "eval_voc20_attention_only": "ok",
+  "eval_voc20_clearclip": "ok",
+  "eval_voc21_clip": "ok",
+  "eval_voc21_clearclip": "ok",
+  "eval_coco_object_clip": "skipped: data not available",
+  "eval_coco_object_clearclip": "skipped: data not available",
+  "eval_coco_stuff164k_clip": "ok",
+  "eval_coco_stuff164k_clearclip": "ok",
+  "eval_ade20k_clip": "ok",
+  "eval_ade20k_clearclip": "ok"
+ },
+ "total_s": 3085
+}

@@ -1,0 +1,276 @@
+[{"stream_name":"stdout","time":1.231463047,"data":"$ nvidia-smi --query-gpu=name,memory.total,driver_version --format=csv; df -h /tmp /kaggle/working | cat; python --version\n"}
+,{"stream_name":"stdout","time":1.272230114,"data":"name, memory.total [MiB], driver_version\n"}
+,{"stream_name":"stdout","time":1.272258915,"data":"Tesla T4, 15360 MiB, 580.178.04\n"}
+,{"stream_name":"stdout","time":1.272279332,"data":"Tesla T4, 15360 MiB, 580.178.04\n"}
+,{"stream_name":"stdout","time":1.299272358,"data":"Filesystem      Size  Used Avail Use% Mounted on\n"}
+,{"stream_name":"stdout","time":1.299300739,"data":"overlay         8.0T  5.6T  2.5T  70% /\n"}
+,{"stream_name":"stdout","time":1.299306915,"data":"/dev/loop2       20G  112K   20G   1% /kaggle/working\n"}
+,{"stream_name":"stdout","time":1.304290694,"data":"Python 3.13.16\n"}
+,{"stream_name":"stdout","time":1.30464973,"data":"$ pip -q install uv 2\u003e\u00261 | tail -1\n"}
+,{"stream_name":"stdout","time":7.759061579,"data":"$ uv venv --python 3.10 /tmp/cc/venv 2\u003e\u00261 | tail -2\n"}
+,{"stream_name":"stdout","time":9.519312243,"data":"Creating virtual environment at: /tmp/cc/venv\n"}
+,{"stream_name":"stdout","time":9.519341349,"data":"Activate with: source /tmp/cc/venv/bin/activate\n"}
+,{"stream_name":"stdout","time":9.520047203,"data":"$ uv pip install --python /tmp/cc/venv/bin/python --index-strategy unsafe-best-match -r /tmp/cc/req.txt 2\u003e\u00261 | tail -5\n"}
+,{"stream_name":"stdout","time":39.123120634,"data":" + tzdata==2026.6\n"}
+,{"stream_name":"stdout","time":39.123159665,"data":" + urllib3==2.8.0\n"}
+,{"stream_name":"stdout","time":39.123171888,"data":" + wcwidth==0.2.14\n"}
+,{"stream_name":"stdout","time":39.123176187,"data":" + yapf==0.40.1\n"}
+,{"stream_name":"stdout","time":39.123180003,"data":" + zipp==4.1.2\n"}
+,{"stream_name":"stdout","time":39.123774614,"data":"$ /tmp/cc/venv/bin/python -c \"import torch,mmcv,mmseg,mmengine;print(torch.__version__,torch.cuda.is_available(),mmcv.__version__,mmseg.__version__)\"\n"}
+,{"stream_name":"stdout","time":42.450063521,"data":"1.13.1+cu117 True 2.0.1 1.1.1\n"}
+,{"stream_name":"stdout","time":42.833634352,"data":"[env] ok 0.7 min\n"}
+,{"stream_name":"stdout","time":42.833704923,"data":"$ cd /tmp/cc \u0026\u0026 rm -rf ClearCLIP \u0026\u0026 git clone -q https://github.com/mc-lan/ClearCLIP \u0026\u0026 git -C ClearCLIP checkout -q ad68a40 \u0026\u0026 git -C ClearCLIP rev-parse HEAD \u0026\u0026 git -C ClearCLIP status --short | head -3\n"}
+,{"stream_name":"stdout","time":46.039915272,"data":"ad68a404d55d48d27330b93554eb64a234ff717f\n"}
+,{"stream_name":"stdout","time":46.087573415,"data":"[code] ok 0.1 min\n"}
+,{"stream_name":"stdout","time":46.087815727,"data":"$ cd /tmp/cc/data \u0026\u0026 curl -sL -o voc.tar http://host.robots.ox.ac.uk/pascal/VOC/voc2012/VOCtrainval_11-May-2012.tar \u0026\u0026 tar -xf voc.tar \u0026\u0026 rm voc.tar \u0026\u0026 ls VOCdevkit/VOC2012 | head\n"}
+,{"stream_name":"stdout","time":144.249768695,"data":"Annotations\n"}
+,{"stream_name":"stdout","time":144.249801904,"data":"ImageSets\n"}
+,{"stream_name":"stdout","time":144.249808767,"data":"JPEGImages\n"}
+,{"stream_name":"stdout","time":144.249814388,"data":"SegmentationClass\n"}
+,{"stream_name":"stdout","time":144.249820041,"data":"SegmentationObject\n"}
+,{"stream_name":"stdout","time":144.24982515,"data":"[data_voc] ok 1.6 min\n"}
+,{"stream_name":"stdout","time":144.24983038,"data":"$ cd /tmp/cc/data \u0026\u0026 curl -sL -o ade.zip http://data.csail.mit.edu/places/ADEchallenge/ADEChallengeData2016.zip \u0026\u0026 unzip -q ade.zip \u0026\u0026 rm ade.zip \u0026\u0026 ls ADEChallengeData2016\n"}
+,{"stream_name":"stdout","time":243.475938597,"data":"annotations\n"}
+,{"stream_name":"stdout","time":243.476005669,"data":"images\n"}
+,{"stream_name":"stdout","time":243.47601212,"data":"objectInfo150.txt\n"}
+,{"stream_name":"stdout","time":243.476016629,"data":"sceneCategories.txt\n"}
+,{"stream_name":"stdout","time":243.476910764,"data":"[data_ade20k] ok 1.6 min\n"}
+,{"stream_name":"stdout","time":243.476933928,"data":"$ mkdir -p /tmp/cc/data/coco_stuff164k/images /tmp/cc/data/coco_stuff164k/stuffthingmaps\n"}
+,{"stream_name":"stdout","time":243.487675155,"data":"$ cd /tmp/cc/data/coco_stuff164k \u0026\u0026 curl -sL -o val.zip http://images.cocodataset.org/zips/val2017.zip \u0026\u0026 unzip -q val.zip -d images \u0026\u0026 rm val.zip \u0026\u0026 ls images\n"}
+,{"stream_name":"stdout","time":296.609794087,"data":"val2017\n"}
+,{"stream_name":"stdout","time":296.610460617,"data":"$ cd /tmp/cc/data/coco_stuff164k \u0026\u0026 curl -sL -o maps.zip http://calvin.inf.ed.ac.uk/wp-content/uploads/data/cocostuffdataset/stuffthingmaps_trainval2017.zip \u0026\u0026 unzip -q maps.zip -d stuffthingmaps \u0026\u0026 rm maps.zip \u0026\u0026 ls stuffthingmaps\n"}
+,{"stream_name":"stdout","time":350.372417682,"data":"train2017\n"}
+,{"stream_name":"stdout","time":350.372488945,"data":"val2017\n"}
+,{"stream_name":"stdout","time":350.373052778,"data":"$ cd /tmp/cc \u0026\u0026 rm -rf mmseg \u0026\u0026 git clone -q --branch v1.1.1 --depth 1 https://github.com/open-mmlab/mmsegmentation mmseg\n"}
+,{"stream_name":"stderr","time":352.122957431,"data":"Note: switching to '30a3f94f3e2916e27fa38c67cc3b8c69c1893fe8'.\n"}
+,{"stream_name":"stderr","time":352.122984633,"data":"\n"}
+,{"stream_name":"stderr","time":352.122995848,"data":"You are in 'detached HEAD' state. You can look around, make experimental\n"}
+,{"stream_name":"stderr","time":352.122999577,"data":"changes and commit them, and you can discard any commits you make in this\n"}
+,{"stream_name":"stderr","time":352.123002762,"data":"state without impacting any branches by switching back to a branch.\n"}
+,{"stream_name":"stderr","time":352.123005999,"data":"\n"}
+,{"stream_name":"stderr","time":352.12300901,"data":"If you want to create a new branch to retain commits you create, you may\n"}
+,{"stream_name":"stderr","time":352.123012245,"data":"do so (now or later) by using -c with the switch command. Example:\n"}
+,{"stream_name":"stderr","time":352.123015499,"data":"\n"}
+,{"stream_name":"stderr","time":352.123033921,"data":"  git switch -c \u003cnew-branch-name\u003e\n"}
+,{"stream_name":"stderr","time":352.123040369,"data":"\n"}
+,{"stream_name":"stderr","time":352.123045279,"data":"Or undo this operation with:\n"}
+,{"stream_name":"stderr","time":352.123050562,"data":"\n"}
+,{"stream_name":"stderr","time":352.123055384,"data":"  git switch -\n"}
+,{"stream_name":"stderr","time":352.12305982,"data":"\n"}
+,{"stream_name":"stderr","time":352.123064192,"data":"Turn off this advice by setting config variable advice.detachedHead to false\n"}
+,{"stream_name":"stderr","time":352.123069308,"data":"\n"}
+,{"stream_name":"stdout","time":352.254219664,"data":"$ rm -rf /tmp/cc/data/coco_stuff164k/stuffthingmaps/train2017; mkdir -p /tmp/cc/data/coco_stuff164k/train2017 /tmp/cc/data/coco_stuff164k/annotations\n"}
+,{"stream_name":"stdout","time":354.450203186,"data":"$ cd /tmp/cc/mmseg \u0026\u0026 /tmp/cc/venv/bin/python tools/dataset_converters/coco_stuff164k.py /tmp/cc/data/coco_stuff164k --nproc 4 2\u003e\u00261 | tail -5\n"}
+,{"stream_name":"stdout","time":354.885458107,"data":"  File \"/tmp/cc/mmseg/tools/dataset_converters/coco_stuff164k.py\", line 265, in \u003cmodule\u003e\n"}
+,{"stream_name":"stdout","time":354.885496294,"data":"    main()\n"}
+,{"stream_name":"stdout","time":354.885530564,"data":"  File \"/tmp/cc/mmseg/tools/dataset_converters/coco_stuff164k.py\", line 236, in main\n"}
+,{"stream_name":"stdout","time":354.885536875,"data":"    assert (len(train_list) +\n"}
+,{"stream_name":"stdout","time":354.885541652,"data":"AssertionError: Wrong length of list 0 \u0026 0\n"}
+,{"stream_name":"stdout","time":354.886068985,"data":"STAGE FAILED data_coco FAILED: cd /tmp/cc/mmseg \u0026\u0026 /tmp/cc/venv/bin/python tools/dataset_converters/coco_stuff164k.py /tmp/cc/data/coco_stuff164k --nproc 4 2\u003e\u00261 | tail -5\n"}
+,{"stream_name":"stdout","time":354.886517772,"data":"[data_coco] failed: FAILED: cd /tmp/cc/mmseg \u0026\u0026 /tmp/cc/venv/bin/python tools/dataset_converters/coco_stuff164k.py /tmp/cc/data/coco_stuff164k --nproc 4 2\u003e\u00261 | tail -5 1.9 min\n"}
+,{"stream_name":"stdout","time":354.886530739,"data":"STAGE FAILED data_coco_object 'coco_stuff164k'\n"}
+,{"stream_name":"stdout","time":354.886851768,"data":"[data_coco_object] failed: 'coco_stuff164k' 0.0 min\n"}
+,{"stream_name":"stdout","time":354.887044307,"data":"$ cd /tmp/cc/ClearCLIP \u0026\u0026 /tmp/cc/venv/bin/python /kaggle/working/run_official.py eval.py --config /kaggle/working/cfgs/voc20_clip.py --work-dir /tmp/cc/work/voc20_clip \u003e /kaggle/working/log_voc20_clip.txt 2\u003e\u00261\n"}
+,{"stream_name":"stdout","time":504.826512081,"data":"$ tail -n 25 /kaggle/working/log_voc20_clip.txt\n"}
+,{"stream_name":"stdout","time":504.829488674,"data":"|    Class    |  IoU  |  Acc  |\n"}
+,{"stream_name":"stdout","time":504.829535551,"data":"+-------------+-------+-------+\n"}
+,{"stream_name":"stdout","time":504.829542224,"data":"|  aeroplane  | 53.53 | 80.72 |\n"}
+,{"stream_name":"stdout","time":504.829546737,"data":"|   bicycle   | 21.85 | 63.46 |\n"}
+,{"stream_name":"stdout","time":504.829551014,"data":"|     bird    | 45.27 | 56.35 |\n"}
+,{"stream_name":"stdout","time":504.829556005,"data":"|     boat    | 35.69 | 47.45 |\n"}
+,{"stream_name":"stdout","time":504.829561058,"data":"|    bottle   |  41.6 | 49.03 |\n"}
+,{"stream_name":"stdout","time":504.829566104,"data":"|     bus     | 58.32 | 68.02 |\n"}
+,{"stream_name":"stdout","time":504.829570299,"data":"|     car     | 37.17 | 78.09 |\n"}
+,{"stream_name":"stdout","time":504.829574655,"data":"|     cat     | 64.07 | 83.69 |\n"}
+,{"stream_name":"stdout","time":504.829578715,"data":"|    chair    |  7.11 | 10.46 |\n"}
+,{"stream_name":"stdout","time":504.829583013,"data":"|     cow     | 59.93 | 74.81 |\n"}
+,{"stream_name":"stdout","time":504.829587229,"data":"| diningtable | 15.35 | 46.92 |\n"}
+,{"stream_name":"stdout","time":504.829591493,"data":"|     dog     | 56.09 | 69.03 |\n"}
+,{"stream_name":"stdout","time":504.829596531,"data":"|    horse    | 59.02 | 82.96 |\n"}
+,{"stream_name":"stdout","time":504.829622278,"data":"|  motorbike  | 33.38 | 43.23 |\n"}
+,{"stream_name":"stdout","time":504.829628923,"data":"|    person   | 26.23 | 35.66 |\n"}
+,{"stream_name":"stdout","time":504.829633557,"data":"| pottedplant |  26.3 | 30.81 |\n"}
+,{"stream_name":"stdout","time":504.829638113,"data":"|    sheep    | 65.01 | 73.13 |\n"}
+,{"stream_name":"stdout","time":504.829642323,"data":"|     sofa    | 19.97 | 28.23 |\n"}
+,{"stream_name":"stdout","time":504.829646647,"data":"|    train    | 71.37 | 78.92 |\n"}
+,{"stream_name":"stdout","time":504.82965175,"data":"|  tvmonitor  | 38.31 | 43.36 |\n"}
+,{"stream_name":"stdout","time":504.829656547,"data":"+-------------+-------+-------+\n"}
+,{"stream_name":"stdout","time":504.829661424,"data":"12/08 23:25:07 - mmengine - INFO - Iter(test) [1449/1449]    aAcc: 56.9900  mIoU: 41.7800  mAcc: 57.2200  data_time: 0.0023  time: 0.0910\n"}
+,{"stream_name":"stdout","time":504.829680263,"data":"PEAK_GPU_ALLOCATED_MB 413\n"}
+,{"stream_name":"stdout","time":504.830116824,"data":"[eval_voc20_clip] ok 2.5 min\n"}
+,{"stream_name":"stdout","time":504.830242296,"data":"$ cd /tmp/cc/ClearCLIP \u0026\u0026 /tmp/cc/venv/bin/python /kaggle/working/run_official.py eval.py --config /kaggle/working/cfgs/voc20_attention_only.py --work-dir /tmp/cc/work/voc20_attention_only \u003e /kaggle/working/log_voc20_attention_only.txt 2\u003e\u00261\n"}
+,{"stream_name":"stdout","time":654.310273019,"data":"$ tail -n 25 /kaggle/working/log_voc20_attention_only.txt\n"}
+,{"stream_name":"stdout","time":654.313345343,"data":"|    Class    |  IoU  |  Acc  |\n"}
+,{"stream_name":"stdout","time":654.313382588,"data":"+-------------+-------+-------+\n"}
+,{"stream_name":"stdout","time":654.313388384,"data":"|  aeroplane  | 96.38 | 99.77 |\n"}
+,{"stream_name":"stdout","time":654.313393495,"data":"|   bicycle   | 54.39 | 97.62 |\n"}
+,{"stream_name":"stdout","time":654.313398682,"data":"|     bird    | 93.63 | 94.41 |\n"}
+,{"stream_name":"stdout","time":654.313402794,"data":"|     boat    | 85.71 |  93.6 |\n"}
+,{"stream_name":"stdout","time":654.313407328,"data":"|    bottle   | 85.95 | 91.14 |\n"}
+,{"stream_name":"stdout","time":654.313411142,"data":"|     bus     | 94.22 |  99.5 |\n"}
+,{"stream_name":"stdout","time":654.313415393,"data":"|     car     | 83.22 | 97.37 |\n"}
+,{"stream_name":"stdout","time":654.313419575,"data":"|     cat     | 90.45 | 98.77 |\n"}
+,{"stream_name":"stdout","time":654.313423976,"data":"|    chair    | 28.75 | 33.63 |\n"}
+,{"stream_name":"stdout","time":654.313427912,"data":"|     cow     | 88.73 | 95.17 |\n"}
+,{"stream_name":"stdout","time":654.313432501,"data":"| diningtable | 40.59 | 91.73 |\n"}
+,{"stream_name":"stdout","time":654.313437406,"data":"|     dog     | 85.67 | 95.75 |\n"}
+,{"stream_name":"stdout","time":654.313441449,"data":"|    horse    | 85.31 |  96.7 |\n"}
+,{"stream_name":"stdout","time":654.313462023,"data":"|  motorbike  | 75.16 | 92.39 |\n"}
+,{"stream_name":"stdout","time":654.313466242,"data":"|    person   | 48.89 |  49.8 |\n"}
+,{"stream_name":"stdout","time":654.313470388,"data":"| pottedplant | 72.71 | 86.97 |\n"}
+,{"stream_name":"stdout","time":654.313474884,"data":"|    sheep    | 81.77 | 97.98 |\n"}
+,{"stream_name":"stdout","time":654.313479583,"data":"|     sofa    | 62.23 | 89.47 |\n"}
+,{"stream_name":"stdout","time":654.313484646,"data":"|    train    | 97.15 | 99.75 |\n"}
+,{"stream_name":"stdout","time":654.313489301,"data":"|  tvmonitor  | 63.98 | 64.89 |\n"}
+,{"stream_name":"stdout","time":654.313493983,"data":"+-------------+-------+-------+\n"}
+,{"stream_name":"stdout","time":654.313498866,"data":"12/08 23:27:37 - mmengine - INFO - Iter(test) [1449/1449]    aAcc: 83.7900  mIoU: 75.7500  mAcc: 88.3200  data_time: 0.0023  time: 0.0945\n"}
+,{"stream_name":"stdout","time":654.313504956,"data":"PEAK_GPU_ALLOCATED_MB 413\n"}
+,{"stream_name":"stdout","time":654.31394792,"data":"[eval_voc20_attention_only] ok 2.5 min\n"}
+,{"stream_name":"stdout","time":654.314105766,"data":"$ cd /tmp/cc/ClearCLIP \u0026\u0026 /tmp/cc/venv/bin/python /kaggle/working/run_official.py eval.py --config /kaggle/working/cfgs/voc20_clearclip.py --work-dir /tmp/cc/work/voc20_clearclip \u003e /kaggle/working/log_voc20_clearclip.txt 2\u003e\u00261\n"}
+,{"stream_name":"stdout","time":803.487042329,"data":"$ tail -n 25 /kaggle/working/log_voc20_clearclip.txt\n"}
+,{"stream_name":"stdout","time":803.490129066,"data":"|    Class    |  IoU  |  Acc  |\n"}
+,{"stream_name":"stdout","time":803.49015048,"data":"+-------------+-------+-------+\n"}
+,{"stream_name":"stdout","time":803.490181065,"data":"|  aeroplane  | 95.94 | 97.98 |\n"}
+,{"stream_name":"stdout","time":803.490185782,"data":"|   bicycle   | 68.81 | 97.67 |\n"}
+,{"stream_name":"stdout","time":803.490189655,"data":"|     bird    | 94.31 | 97.58 |\n"}
+,{"stream_name":"stdout","time":803.490193323,"data":"|     boat    | 83.98 | 89.95 |\n"}
+,{"stream_name":"stdout","time":803.490196846,"data":"|    bottle   | 85.08 | 92.53 |\n"}
+,{"stream_name":"stdout","time":803.490200383,"data":"|     bus     | 93.99 | 96.56 |\n"}
+,{"stream_name":"stdout","time":803.490204044,"data":"|     car     | 88.74 | 98.74 |\n"}
+,{"stream_name":"stdout","time":803.490207016,"data":"|     cat     | 94.02 | 96.81 |\n"}
+,{"stream_name":"stdout","time":803.490209907,"data":"|    chair    | 41.81 | 50.27 |\n"}
+,{"stream_name":"stdout","time":803.490212727,"data":"|     cow     | 90.72 |  95.2 |\n"}
+,{"stream_name":"stdout","time":803.490215907,"data":"| diningtable | 48.55 | 93.91 |\n"}
+,{"stream_name":"stdout","time":803.490219115,"data":"|     dog     | 90.45 | 92.93 |\n"}
+,{"stream_name":"stdout","time":803.490222162,"data":"|    horse    | 90.22 | 96.57 |\n"}
+,{"stream_name":"stdout","time":803.490225238,"data":"|  motorbike  | 80.69 |  89.8 |\n"}
+,{"stream_name":"stdout","time":803.490228779,"data":"|    person   | 71.84 | 73.92 |\n"}
+,{"stream_name":"stdout","time":803.490231631,"data":"| pottedplant | 83.89 | 94.63 |\n"}
+,{"stream_name":"stdout","time":803.490234873,"data":"|    sheep    | 86.01 | 97.77 |\n"}
+,{"stream_name":"stdout","time":803.490238066,"data":"|     sofa    | 70.86 | 94.94 |\n"}
+,{"stream_name":"stdout","time":803.49024142,"data":"|    train    | 97.07 | 97.67 |\n"}
+,{"stream_name":"stdout","time":803.490244654,"data":"|  tvmonitor  | 61.48 | 61.62 |\n"}
+,{"stream_name":"stdout","time":803.490247612,"data":"+-------------+-------+-------+\n"}
+,{"stream_name":"stdout","time":803.49025103,"data":"12/08 23:30:06 - mmengine - INFO - Iter(test) [1449/1449]    aAcc: 88.8400  mIoU: 80.9200  mAcc: 90.3500  data_time: 0.0022  time: 0.0944\n"}
+,{"stream_name":"stdout","time":803.490254969,"data":"PEAK_GPU_ALLOCATED_MB 413\n"}
+,{"stream_name":"stdout","time":803.490729504,"data":"[eval_voc20_clearclip] ok 2.5 min\n"}
+,{"stream_name":"stdout","time":803.490888658,"data":"$ cd /tmp/cc/ClearCLIP \u0026\u0026 /tmp/cc/venv/bin/python /kaggle/working/run_official.py eval.py --config /kaggle/working/cfgs/voc21_clip.py --work-dir /tmp/cc/work/voc21_clip \u003e /kaggle/working/log_voc21_clip.txt 2\u003e\u00261\n"}
+,{"stream_name":"stdout","time":956.324781788,"data":"$ tail -n 25 /kaggle/working/log_voc21_clip.txt\n"}
+,{"stream_name":"stdout","time":956.327952354,"data":"+-------------+-------+-------+\n"}
+,{"stream_name":"stdout","time":956.327979506,"data":"|  background | 69.25 | 91.69 |\n"}
+,{"stream_name":"stdout","time":956.327986645,"data":"|  aeroplane  |  7.05 | 17.39 |\n"}
+,{"stream_name":"stdout","time":956.327993028,"data":"|   bicycle   |  9.35 | 17.18 |\n"}
+,{"stream_name":"stdout","time":956.327998737,"data":"|     bird    |  0.65 |  0.66 |\n"}
+,{"stream_name":"stdout","time":956.328004364,"data":"|     boat    |  0.89 |  0.92 |\n"}
+,{"stream_name":"stdout","time":956.32802049,"data":"|    bottle   |  1.01 |  1.02 |\n"}
+,{"stream_name":"stdout","time":956.328025254,"data":"|     bus     | 16.77 | 20.62 |\n"}
+,{"stream_name":"stdout","time":956.328036785,"data":"|     car     |  16.9 | 23.92 |\n"}
+,{"stream_name":"stdout","time":956.328040497,"data":"|     cat     |  13.6 | 18.48 |\n"}
+,{"stream_name":"stdout","time":956.328043722,"data":"|    chair    |  0.2  |  0.21 |\n"}
+,{"stream_name":"stdout","time":956.328047118,"data":"|     cow     | 15.65 | 17.87 |\n"}
+,{"stream_name":"stdout","time":956.328094559,"data":"| diningtable |  1.03 |  1.07 |\n"}
+,{"stream_name":"stdout","time":956.328099471,"data":"|     dog     |  9.0  | 11.26 |\n"}
+,{"stream_name":"stdout","time":956.328103527,"data":"|    horse    | 16.77 | 26.87 |\n"}
+,{"stream_name":"stdout","time":956.328107584,"data":"|  motorbike  |  5.93 |  6.66 |\n"}
+,{"stream_name":"stdout","time":956.328111681,"data":"|    person   |  0.0  |  0.0  |\n"}
+,{"stream_name":"stdout","time":956.328115231,"data":"| pottedplant |  1.3  |  1.42 |\n"}
+,{"stream_name":"stdout","time":956.328118699,"data":"|    sheep    |  8.75 | 13.35 |\n"}
+,{"stream_name":"stdout","time":956.328122081,"data":"|     sofa    |  2.19 |  2.31 |\n"}
+,{"stream_name":"stdout","time":956.328125523,"data":"|    train    | 14.82 | 22.99 |\n"}
+,{"stream_name":"stdout","time":956.328128879,"data":"|  tvmonitor  |  1.42 |  1.44 |\n"}
+,{"stream_name":"stdout","time":956.328132258,"data":"+-------------+-------+-------+\n"}
+,{"stream_name":"stdout","time":956.328152411,"data":"12/08 23:32:39 - mmengine - INFO - Iter(test) [1449/1449]    aAcc: 69.9300  mIoU: 10.1200  mAcc: 14.1600  data_time: 0.0023  time: 0.0968\n"}
+,{"stream_name":"stdout","time":956.328158108,"data":"PEAK_GPU_ALLOCATED_MB 414\n"}
+,{"stream_name":"stdout","time":956.328505717,"data":"[eval_voc21_clip] ok 2.5 min\n"}
+,{"stream_name":"stdout","time":956.328660959,"data":"$ cd /tmp/cc/ClearCLIP \u0026\u0026 /tmp/cc/venv/bin/python /kaggle/working/run_official.py eval.py --config /kaggle/working/cfgs/voc21_clearclip.py --work-dir /tmp/cc/work/voc21_clearclip \u003e /kaggle/working/log_voc21_clearclip.txt 2\u003e\u00261\n"}
+,{"stream_name":"stdout","time":1106.856927485,"data":"$ tail -n 25 /kaggle/working/log_voc21_clearclip.txt\n"}
+,{"stream_name":"stdout","time":1106.85986637,"data":"+-------------+-------+-------+\n"}
+,{"stream_name":"stdout","time":1106.859889891,"data":"|  background | 79.49 | 89.52 |\n"}
+,{"stream_name":"stdout","time":1106.859895954,"data":"|  aeroplane  | 42.26 |  70.1 |\n"}
+,{"stream_name":"stdout","time":1106.859901179,"data":"|   bicycle   | 40.87 | 88.77 |\n"}
+,{"stream_name":"stdout","time":1106.859906076,"data":"|     bird    | 59.71 |  64.8 |\n"}
+,{"stream_name":"stdout","time":1106.859910594,"data":"|     boat    | 39.68 | 61.37 |\n"}
+,{"stream_name":"stdout","time":1106.859915284,"data":"|    bottle   | 56.36 | 70.52 |\n"}
+,{"stream_name":"stdout","time":1106.859919774,"data":"|     bus     | 73.57 | 86.09 |\n"}
+,{"stream_name":"stdout","time":1106.859924384,"data":"|     car     | 64.28 | 90.78 |\n"}
+,{"stream_name":"stdout","time":1106.859928932,"data":"|     cat     | 79.02 | 88.89 |\n"}
+,{"stream_name":"stdout","time":1106.859937001,"data":"|    chair    | 28.46 | 33.97 |\n"}
+,{"stream_name":"stdout","time":1106.859940126,"data":"|     cow     | 75.21 |  85.4 |\n"}
+,{"stream_name":"stdout","time":1106.859943161,"data":"| diningtable | 40.22 | 76.35 |\n"}
+,{"stream_name":"stdout","time":1106.859946263,"data":"|     dog     | 76.36 | 82.87 |\n"}
+,{"stream_name":"stdout","time":1106.859949356,"data":"|    horse    | 58.69 | 89.75 |\n"}
+,{"stream_name":"stdout","time":1106.859952475,"data":"|  motorbike  | 61.99 | 68.93 |\n"}
+,{"stream_name":"stdout","time":1106.859955541,"data":"|    person   |  1.52 |  1.52 |\n"}
+,{"stream_name":"stdout","time":1106.859958513,"data":"| pottedplant | 25.79 | 78.99 |\n"}
+,{"stream_name":"stdout","time":1106.859961479,"data":"|    sheep    | 53.95 | 93.71 |\n"}
+,{"stream_name":"stdout","time":1106.859964454,"data":"|     sofa    | 50.25 | 80.27 |\n"}
+,{"stream_name":"stdout","time":1106.859992462,"data":"|    train    | 54.02 | 83.35 |\n"}
+,{"stream_name":"stdout","time":1106.859995035,"data":"|  tvmonitor  | 26.05 | 29.22 |\n"}
+,{"stream_name":"stdout","time":1106.859997279,"data":"+-------------+-------+-------+\n"}
+,{"stream_name":"stdout","time":1106.859999517,"data":"12/08 23:35:09 - mmengine - INFO - Iter(test) [1449/1449]    aAcc: 82.4000  mIoU: 51.8000  mAcc: 72.1500  data_time: 0.0023  time: 0.0950\n"}
+,{"stream_name":"stdout","time":1106.860002032,"data":"PEAK_GPU_ALLOCATED_MB 414\n"}
+,{"stream_name":"stdout","time":1106.860466622,"data":"[eval_voc21_clearclip] ok 2.5 min\n"}
+,{"stream_name":"stdout","time":1106.860637827,"data":"$ cd /tmp/cc/ClearCLIP \u0026\u0026 /tmp/cc/venv/bin/python /kaggle/working/run_official.py eval.py --config /kaggle/working/cfgs/ade20k_clip.py --work-dir /tmp/cc/work/ade20k_clip \u003e /kaggle/working/log_ade20k_clip.txt 2\u003e\u00261\n"}
+,{"stream_name":"stdout","time":1317.848367113,"data":"$ tail -n 25 /kaggle/working/log_ade20k_clip.txt\n"}
+,{"stream_name":"stdout","time":1317.851599722,"data":"|         lake        |  3.33 |  45.2 |\n"}
+,{"stream_name":"stdout","time":1317.85165661,"data":"|      dishwasher     |  0.0  |  0.0  |\n"}
+,{"stream_name":"stdout","time":1317.85166336,"data":"|        screen       |  0.82 |  4.03 |\n"}
+,{"stream_name":"stdout","time":1317.851673862,"data":"|       blanket       |  0.01 |  0.02 |\n"}
+,{"stream_name":"stdout","time":1317.851677928,"data":"|      sculpture      |  2.93 |  9.43 |\n"}
+,{"stream_name":"stdout","time":1317.851681256,"data":"|         hood        |  0.0  |  0.04 |\n"}
+,{"stream_name":"stdout","time":1317.851684656,"data":"|        sconce       |  0.0  |  0.0  |\n"}
+,{"stream_name":"stdout","time":1317.851687927,"data":"|         vase        |  0.0  |  0.0  |\n"}
+,{"stream_name":"stdout","time":1317.851691268,"data":"|    traffic light    |  0.13 |  4.37 |\n"}
+,{"stream_name":"stdout","time":1317.851694507,"data":"|         tray        |  0.04 |  0.09 |\n"}
+,{"stream_name":"stdout","time":1317.85169774,"data":"|        ashcan       |  0.0  |  0.01 |\n"}
+,{"stream_name":"stdout","time":1317.851700982,"data":"|         fan         |  0.02 |  0.09 |\n"}
+,{"stream_name":"stdout","time":1317.851704298,"data":"|         pier        |  0.31 |  2.65 |\n"}
+,{"stream_name":"stdout","time":1317.851707558,"data":"|      crt screen     |  0.14 |  1.02 |\n"}
+,{"stream_name":"stdout","time":1317.85171079,"data":"|        plate        |  0.39 |  0.67 |\n"}
+,{"stream_name":"stdout","time":1317.851714082,"data":"|       monitor       |  2.26 |  9.79 |\n"}
+,{"stream_name":"stdout","time":1317.851717328,"data":"|    bulletin board   |  0.02 |  0.14 |\n"}
+,{"stream_name":"stdout","time":1317.851720571,"data":"|        shower       |  0.03 |  1.99 |\n"}
+,{"stream_name":"stdout","time":1317.851723878,"data":"|       radiator      |  0.0  |  0.01 |\n"}
+,{"stream_name":"stdout","time":1317.851727117,"data":"|        glass        |  0.29 |  0.55 |\n"}
+,{"stream_name":"stdout","time":1317.851730502,"data":"|        clock        |  0.5  |  2.39 |\n"}
+,{"stream_name":"stdout","time":1317.851733749,"data":"|         flag        |  0.01 |  0.01 |\n"}
+,{"stream_name":"stdout","time":1317.851736979,"data":"+---------------------+-------+-------+\n"}
+,{"stream_name":"stdout","time":1317.851740285,"data":"12/08 23:38:40 - mmengine - INFO - Iter(test) [2000/2000]    aAcc: 5.0100  mIoU: 2.1400  mAcc: 7.5400  data_time: 0.0024  time: 0.0949\n"}
+,{"stream_name":"stdout","time":1317.851743855,"data":"PEAK_GPU_ALLOCATED_MB 378\n"}
+,{"stream_name":"stdout","time":1317.852235064,"data":"[eval_ade20k_clip] ok 3.5 min\n"}
+,{"stream_name":"stdout","time":1317.852404988,"data":"$ cd /tmp/cc/ClearCLIP \u0026\u0026 /tmp/cc/venv/bin/python /kaggle/working/run_official.py eval.py --config /kaggle/working/cfgs/ade20k_clearclip.py --work-dir /tmp/cc/work/ade20k_clearclip \u003e /kaggle/working/log_ade20k_clearclip.txt 2\u003e\u00261\n"}
+,{"stream_name":"stdout","time":1526.218515124,"data":"$ tail -n 25 /kaggle/working/log_ade20k_clearclip.txt\n"}
+,{"stream_name":"stdout","time":1526.221553849,"data":"|         lake        |  5.42 | 47.78 |\n"}
+,{"stream_name":"stdout","time":1526.221576596,"data":"|      dishwasher     |  0.0  |  0.0  |\n"}
+,{"stream_name":"stdout","time":1526.221590567,"data":"|        screen       | 34.54 | 56.57 |\n"}
+,{"stream_name":"stdout","time":1526.22161625,"data":"|       blanket       |  2.95 |  8.0  |\n"}
+,{"stream_name":"stdout","time":1526.221621743,"data":"|      sculpture      | 25.42 |  32.7 |\n"}
+,{"stream_name":"stdout","time":1526.22162723,"data":"|         hood        |  0.0  |  0.0  |\n"}
+,{"stream_name":"stdout","time":1526.221632475,"data":"|        sconce       | 10.38 |  16.1 |\n"}
+,{"stream_name":"stdout","time":1526.221637383,"data":"|         vase        |  8.82 | 11.17 |\n"}
+,{"stream_name":"stdout","time":1526.221642294,"data":"|    traffic light    | 13.87 | 40.91 |\n"}
+,{"stream_name":"stdout","time":1526.221646983,"data":"|         tray        |  2.75 |  9.11 |\n"}
+,{"stream_name":"stdout","time":1526.22165177,"data":"|        ashcan       |  0.0  |  0.0  |\n"}
+,{"stream_name":"stdout","time":1526.221656545,"data":"|         fan         | 32.62 |  72.8 |\n"}
+,{"stream_name":"stdout","time":1526.221661187,"data":"|         pier        | 13.26 | 43.84 |\n"}
+,{"stream_name":"stdout","time":1526.221665951,"data":"|      crt screen     |  0.76 |  2.46 |\n"}
+,{"stream_name":"stdout","time":1526.221670655,"data":"|        plate        | 36.61 |  59.5 |\n"}
+,{"stream_name":"stdout","time":1526.221675348,"data":"|       monitor       |  4.38 |  9.29 |\n"}
+,{"stream_name":"stdout","time":1526.221686353,"data":"|    bulletin board   |  2.61 |  6.26 |\n"}
+,{"stream_name":"stdout","time":1526.221691134,"data":"|        shower       |  0.21 | 34.88 |\n"}
+,{"stream_name":"stdout","time":1526.22169438,"data":"|       radiator      | 31.38 | 42.83 |\n"}
+,{"stream_name":"stdout","time":1526.221697663,"data":"|        glass        |  0.51 |  1.19 |\n"}
+,{"stream_name":"stdout","time":1526.221700949,"data":"|        clock        |  9.6  | 27.99 |\n"}
+,{"stream_name":"stdout","time":1526.221704155,"data":"|         flag        | 40.17 | 82.53 |\n"}
+,{"stream_name":"stdout","time":1526.221707372,"data":"+---------------------+-------+-------+\n"}
+,{"stream_name":"stdout","time":1526.221710858,"data":"12/08 23:42:08 - mmengine - INFO - Iter(test) [2000/2000]    aAcc: 40.1900  mIoU: 16.6500  mAcc: 35.4400  data_time: 0.0023  time: 0.0936\n"}
+,{"stream_name":"stdout","time":1526.221714528,"data":"PEAK_GPU_ALLOCATED_MB 378\n"}
+,{"stream_name":"stdout","time":1526.222161285,"data":"[eval_ade20k_clearclip] ok 3.5 min\n"}
+,{"stream_name":"stdout","time":1526.224447591,"data":"TOTAL_MIN 25.4\n"}
+,{"stream_name":"stderr","time":1528.782981669,"data":"/usr/local/lib/python3.13/dist-packages/mistune.py:435: SyntaxWarning: invalid escape sequence '\\|'\n"}
+,{"stream_name":"stderr","time":1528.78301401,"data":"  cells[i][c] = re.sub('\\\\\\\\\\|', '|', cell)\n"}
+,{"stream_name":"stderr","time":1529.143912715,"data":"/usr/local/lib/python3.13/dist-packages/nbconvert/filters/filter_links.py:36: SyntaxWarning: invalid escape sequence '\\_'\n"}
+,{"stream_name":"stderr","time":1529.143953108,"data":"  text = re.sub(r'_', '\\_', text) # Escape underscores in display text\n"}
+,{"stream_name":"stderr","time":1530.560550982,"data":"[NbConvertApp] Converting notebook __script__.ipynb to html\n"}
+,{"stream_name":"stderr","time":1531.772541046,"data":"[NbConvertApp] Writing 303648 bytes to __results__.html\n"}
+]

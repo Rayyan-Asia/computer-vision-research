@@ -13,3 +13,4 @@ graphify-out/
 external/
 logs/
 .handoff/build/*_raw.txt
+kaggle/mvfa/output_v2/MVFA-AD/

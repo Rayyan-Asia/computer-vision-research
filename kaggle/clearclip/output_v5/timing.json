@@ -1,0 +1,19 @@
+{
+ "times_s": {
+  "env": 45,
+  "code": 3,
+  "data_coco": 660,
+  "data_coco_object": 599,
+  "eval_coco_object_clip": 523,
+  "eval_coco_object_clearclip": 515
+ },
+ "status": {
+  "env": "ok",
+  "code": "ok",
+  "data_coco": "ok",
+  "data_coco_object": "ok",
+  "eval_coco_object_clip": "ok",
+  "eval_coco_object_clearclip": "ok"
+ },
+ "total_s": 2346
+}
