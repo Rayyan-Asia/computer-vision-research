@@ -9,6 +9,7 @@ Written 9 Dec 2026. "Committed" folders are verified against the logs (the real 
 | `clearclip/output_v4` | ClearCLIP v4: adds COCO-Stuff | **committed**, valid (COCO-Object failed in the authors' converter) |
 | `clearclip/output_v5` | ClearCLIP v5: COCO-Object via a wrapper | **committed**, valid |
 | `mvfa/output_v1` | MVFA-AD v1: tests with the authors' released checkpoints, 13 files downloaded by hand | **committed**, valid (`mvfa/results.md`) |
+| `mvfa/output_v4` | MVFA-AD v4: Brain few-shot trained from scratch | **committed**, valid (`mvfa/results.md`); the `.pth` checkpoint is local only |
 | `clearclip/output` | ClearCLIP v1: environment install failed, every stage falsely "ok", no model ran | **corrupt, not committed** |
 | `clearclip/output_v3` | ClearCLIP v3: same numbers as v2, COCO step failed on a harmless `ls \| head` under strict shell settings | **superseded duplicate, not committed** |
 | `mvfa/output_v3` | MVFA-AD v3: stopped at setup (typo in the CLIP weights URL) | **failed run, deleted 9 Dec** |

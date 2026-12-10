@@ -1,0 +1,18 @@
+{
+ "times_s": {
+  "code_and_clip_weights": 10,
+  "data_Brain": 7,
+  "train_few_Brain": 11774,
+  "test_few_Brain": 244
+ },
+ "status": {
+  "code_and_clip_weights": "ok",
+  "data_Brain": "ok",
+  "train_few_Brain": "ok",
+  "test_few_Brain": "ok"
+ },
+ "total_s": 12045,
+ "objs": [
+  "Brain"
+ ]
+}
