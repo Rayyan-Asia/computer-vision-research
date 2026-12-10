@@ -1,6 +1,6 @@
 # Handoff: MSAI6330 project (MVFA-AD leading; TDA and ClearCLIP reproduced)
 
-Last updated: 2026-12-09 21:50 EET · Branch: main · HEAD: the commit that updates this file, on top of 0c52793
+Last updated: 2026-12-10 02:00 EET · Branch: main · HEAD: the commit that updates this file, on top of 0c52793
 
 ## Instructions for the new session
 Read this whole file, then the files under "Read first". Check that the repository matches "Current state" (it may have changed since). Tell the user in a few lines where things stand, then carry on with "Resume here" without waiting to be asked.
@@ -11,9 +11,9 @@ Read this whole file, then the files under "Read first". Check that the reposito
 - Hard requirements: a modification is mandatory (evaluation alone is not enough); at least one measurable hypothesis; KNN and random baselines; experiments in two parts (hyperparameter analysis, then design change); AI use declared (tool name and version, purpose, extent, how verified).
 
 ## Resume here
-1. **Check the one open run:** `K=/private/tmp/claude-502/kg-venv/bin/kaggle; $K kernels status rayyanasia/mvfa-ad-reproduction` (if the venv is gone: `python3 -m venv <dir>; <dir>/bin/pip install kaggle six python-dateutil`). When done: `$K kernels output rayyanasia/mvfa-ad-reproduction/4 -p kaggle/mvfa/output_v4`, read `timing.json` and `log_train_few_Brain.txt` / `log_test_few_Brain.txt` (never trust the status field alone), add the measured training time and AUC to `mvfa/results.md`, to the MVFA entry of `REPRO` in `.handoff/shortlist.html` (and republish), and to `kaggle/BLOCKERS.md` if it failed.
-2. Ask the user for the Kaggle weekly GPU quota, then decide how much more MVFA-AD training to run (edit `OBJS`, `RUN_FEW`, `RUN_ZERO` at the top of `kaggle/mvfa/mvfa_run.py`; zero-shot training needs all six datasets).
-3. Confirm the paper choice: on 9 Dec the user liked **MVFA-AD** and gave TDA to a classmate, but has not stated it as final. Record it in this file, `RESEARCH_NOTES.md` and the page; pick a gap and hypothesis (backbone swap below); write the 1-page abstract. Keep other people out of anything written in this public repo.
+All three Kaggle reproductions are finished and written up; nothing is running.
+1. Ask the user for the remaining Kaggle weekly GPU quota and whether to train more MVFA-AD datasets (edit `OBJS`, `RUN_FEW`, `RUN_ZERO` in `kaggle/mvfa/mvfa_run.py`). Estimates: Liver 1.8 h, HIS 1.3 h, RESC 1.7 h, OCT17 0.8 h, ChestXray about 10 h; zero-shot larger, not estimated.
+2. Confirm the paper choice: on 9 Dec the user liked **MVFA-AD** and gave TDA to a classmate, but has not stated it as final. Record it here, in `RESEARCH_NOTES.md` and on the page; pick a gap and hypothesis; write the 1-page abstract (due 13 Dec, submit 12 Dec). Measured support for one hypothesis: choosing the checkpoint on the test set gave Brain 92.04 image AUC (epoch 2) against 90.25 at the last epoch (`mvfa/results.md`). Keep other people out of anything written in this public repo.
 
 ## Done
 - 29 Nov to 5 Dec: shortlist and research notes; TDA and ClearCLIP reproduced on the RTX 3060 (numbers below).
@@ -74,8 +74,8 @@ For the instructor (not answered, as far as recorded): may a paper be shared bet
 - Everything tracked is committed and pushed (9 Dec, the page's reproduction sections and this handoff included).
 - **History was squashed on 9 Dec** at the user's request: 29 commits became 6, identical file tree, authored and committed only by Rayyan-Asia, no AI attribution lines (the old root commit's Co-Authored-By trailer is gone); force-pushed. Backups: local branch `backup/pre-squash-2026-12-09` and `../research-repo-backup-2026-12-09.bundle` (outside the repo, 78 MB). Older commit hashes quoted anywhere refer to the old history.
 - Repository https://github.com/Rayyan-Asia/computer-vision-research is **public**.
-- Running at handoff: Kaggle `mvfa-ad-reproduction` version 4 (Brain-only few-shot training from scratch, started about 21:00 EET). A session-only cron job (`4eb2bc4a`, twice an hour) was watching; it does not survive the session. No local background processes.
-- Local only, git-ignored: `kaggle/mvfa/output_v2/` (partial download of the cancelled run, 5.7 GB) holding **the only copy of our six from-scratch few-shot adapter checkpoints** (`MVFA-AD/ckpt/few-shot/*.pth`). `kaggle/clearclip/output/` and `output_v3/` are invalid or superseded outputs (see `kaggle/OUTPUTS.md`).
+- Nothing is running. The follow-up cron job was deleted on 10 Dec.
+- Local only, git-ignored: our Brain checkpoint `kaggle/mvfa/output_v4/few-shot_Brain.pth` (from a completed training), and `kaggle/mvfa/output_v2/` (partial download of the cancelled run, 5.7 GB) holding the only copy of the cancelled run's few-shot adapter checkpoints (`MVFA-AD/ckpt/few-shot/*.pth`; probably five from finished trainings, ChestXray partial). `kaggle/clearclip/output/` and `output_v3/` are invalid or superseded outputs (see `kaggle/OUTPUTS.md`).
 - Kaggle: username `rayyanasia`, phone verified; token in env var `KAGGLE_API_TOKEN` (in `~/.zshrc`; Claude Code sees it only if set before launch). Never print it (length 37). Sources in `kaggle/<name>/`.
 - This Mac (checked 8 Dec): `external/TDA` (e697fb0, wandb patch applied), `external/ClearCLIP` (ad68a40), `external/.venv` (3.11, torch 2.15.0, MPS), data in `external/data/`. The laptop's per-folder `.venv`s and logs are not on the Mac.
 
@@ -96,12 +96,13 @@ For the instructor (not answered, as far as recorded): may a paper be shared bet
 - **Speed comparison M1 vs RTX 3060:** estimate only (NVIDIA likely 2-4x on 64-view ImageNet variants, smaller gap on batch-size-1 datasets).
 - **How heavy is CLIP?** (asked 5 Dec; sizes are general knowledge, not checked): RN50 about 250 MB download, about 100M parameters; ViT-B/16 about 335 MB, about 150M, 2-3x more work per image. **Measured later: fits easily**, at most 350 MB peak allocated on the 6 GB laptop (see "Measured on 5 Dec"). TDA adds no trained network, only a feature cache on CLIP outputs.
 - **Caltech101 download:** the data.caltech.edu archive returned HTTP 403 to curl; Pets (792 MB) and DTD (625 MB) links worked.
-- **Not measured:** TDA on plain ImageNet, V2 and Sketch; ClearCLIP on Context and Cityscapes; MVFA-AD training time and from-scratch AUCs; seeds or variance; Mac speed.
+- **Not measured:** TDA on plain ImageNet, V2 and Sketch; ClearCLIP on Context and Cityscapes; MVFA-AD from-scratch training beyond Brain few-shot; seeds or variance; Mac speed.
 
 ### Kaggle reproductions (8 to 9 Dec, Tesla T4; official code pinned, no repository file edited; values read from logs, one run each)
 - **TDA** `e697fb0` (`tda/results_kaggle.md`): 8 datasets, both backbones, within about 1 point of the paper (largest gap DTD ViT-B/16 44.98 vs 47.40). 8.6 h total; ImageNet-A and -R 4.0 h (RN50) and 4.3 h (ViT-B/16); peak 297 to 695 MB. Unmodified runner with `--wandb-log` and `WANDB_MODE=offline`.
 - **ClearCLIP** `ad68a40` (`clearclip/results_kaggle.md`), mIoU CLIP -> ClearCLIP: VOC20 41.78 -> 80.92, VOC21 10.12 -> 51.80, ADE20K 2.14 -> 16.65, COCO-Stuff 4.38 -> 23.89, COCO-Object 2.15 -> 33.04. Main run 51 min, COCO-Object run 39 min, peak 378 to 446 MB. The authors' `cvt_coco_object.py` fails on their pinned mmcv 2.0.1; run unchanged through a wrapper outside the repo.
 - **MVFA-AD** `a30bf7b` (`mvfa/results.md`), **released checkpoints, test only**: few-shot 88.96 / 98.65 and zero-shot 82.24 / 92.68 average image / pixel AUC, within 0.05 of the README "Implementation" column; peak 3,267 MB; 23 min and 21 min for the six tests each. The paper's own zero-shot numbers are lower than the README's (authors' discrepancy).
+- **MVFA-AD Brain trained from scratch** (v4): 92.04 / 96.97 image / pixel AUC (README 92.31 / 97.30, paper 92.44 / 97.30), 3.3 h, 4,716 MB peak training memory.
 - Blockers and challenges: `kaggle/BLOCKERS.md`. Which output folders are valid: `kaggle/OUTPUTS.md`.
 
 ### Contribution idea for MVFA-AD (9 Dec, untested)

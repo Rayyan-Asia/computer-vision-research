@@ -56,3 +56,8 @@ Last updated 9 Dec 2026. "Found" means observed in this project; "assumed" means
 ## Update 9 Dec, ClearCLIP v5
 - COCO-Object reproduced (2.15 / 33.04 mIoU) after aliasing three mmcv functions in a wrapper outside the repo; the authors' converter itself is unchanged. ClearCLIP now has VOC20, VOC21, ADE20K, COCO-Stuff and COCO-Object (PASCAL Context and Cityscapes still unavailable). Total Kaggle compute for ClearCLIP across all versions was about 2.3 h.
 - Kaggle's `kernels output` for a cancelled MVFA-AD run (datasets inside the output) hit HTTP 429 after 20,000+ files and later a connection reset; `--file-pattern` lets us fetch only logs, but the API was still rate limited for hours. Found.
+
+## Update 10 Dec, MVFA-AD Brain from scratch
+- Version 4 finished: Brain few-shot trained from scratch 92.04 / 96.97 image / pixel AUC, 3.3 h training, 4,716 MB peak. The per-epoch test-set evaluation dominates training time.
+- Correction: six checkpoint files in the cancelled version 2 did not mean six finished trainings (a checkpoint is saved at every improving epoch); probably five finished and ChestXray was cut off.
+- ChestXray alone is estimated at about 10 h, close to the 12 h session cap; it needs its own notebook with little margin.
