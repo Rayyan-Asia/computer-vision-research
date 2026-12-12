@@ -1,3 +1,4 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
 <title>Paper Shortlist</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -2037,7 +2038,7 @@ window.addEventListener('scroll',()=>{if(pcur&&!ppin)pHide()},{passive:true});
 </script>
 <script>
 /* ---------- render ---------- */
-const TABS=[['overview','Overview'],...PAPERS.filter(p=>p.id!=='mvfa').flatMap(p=>[[p.id,p.tab,p.rank],...(p.id==='tda'?[['tdapaper','TDA paper']]:p.id==='clearclip'?[['ccpaper','ClearCLIP paper'],['mvfa','MVFA-AD (medical)'],['mvfapaper','MVFA paper']]:[])]),['plan','Work plan'],['glossary','Glossary']];
+const TABS=[['overview','Overview'],...PAPERS.filter(p=>p.id!=='mvfa').flatMap(p=>[[p.id,p.tab,p.rank],...(p.id==='tda'?[['tdapaper','TDA paper']]:p.id==='clearclip'?[['ccpaper','ClearCLIP paper'],['mvfa','MVFA-AD (medical)'],['mvfapaper','MVFA paper']]:[])]),['proposal','Proposal abstract'],['plan','Work plan'],['glossary','Glossary']];
 function chip(cls,text){return `<span class="chip ${cls}"><i></i>${esc(text)}</span>`}
 function deepHTML(pid,i){
   const d=DEEP[pid+':'+i];if(!d)return '';
@@ -2123,6 +2124,25 @@ function overview(){
    <li>The research notes file in the repo still holds the longer reasoning behind the ranking.</li></ul></div>
   </section>`;
 }
+function proposalPanel(){
+  const sec=(h,t)=>`<h3 style="margin:18px 0 4px">${h}</h3><p style="margin:0">${t}</p>`;
+  return `<section><h2>Stage 1 proposal: one-page extended abstract (draft)</h2>
+  <p class="lead">Due 13 Dec 2026. The project PDF asks for five things: paper details, problem and motivation, main idea and contributions, initial limitations, and an initial idea for a modification. A full modification is not expected yet, and the lecturer said the contribution can still change after submission. The paper cannot change after the first presentation.</p>
+  <div class="box" style="margin-bottom:16px">
+   <h3 style="margin:0 0 4px">Adapting Visual-Language Models for Generalizable Anomaly Detection in Medical Images: Critical Review and Extension</h3>
+   <p style="margin:0;font-size:13px;color:var(--ink2)">Paper under review: Chaoqin Huang, Aofan Jiang, Jinghao Feng, Ya Zhang, Xinchao Wang, Yanfeng Wang. CVPR 2024 (Highlight). Shanghai Jiao Tong University and National University of Singapore. Code: github.com/MediaBrain-SJTU/MVFA-AD (MIT).</p>
+   ${sec('1. Problem and motivation','Medical anomaly detection must flag abnormal scans and the abnormal regions in them, with only normal images or a few labelled abnormal ones, because expert labels are expensive and abnormal cases are rare. Most methods are trained per organ or modality and do not transfer. CLIP works well on natural images but poorly on medical ones because of the domain gap.')}
+   ${sec('2. Main idea and contributions','MVFA-AD keeps CLIP frozen and adds small adapters at several depths of its image encoder. They are trained to align image features, down to patch level, with text prompts for normal and abnormal tissue. At test time two branches score each patch: one compares it with the text prompts, the other with stored features of a few normal scans. Combined, they give a pixel-level anomaly map and an image-level score. The paper tests six medical datasets in few-shot (4 images) and zero-shot (unseen organ or modality) settings and reports gains over prior methods.')}
+   ${sec('3. What we have verified so far','We ran the authors\' code unchanged on a Kaggle T4. Their released checkpoints reproduce the README within 0.05 points (few-shot: about 89 image AUC, 98.7 pixel AUC; zero-shot: about 82 and 92.7). Training Brain from scratch gave 92.04 / 96.97, against the paper\'s 92.44 / 97.30, using 4.7 GB of GPU memory in 3.3 h.')}
+   ${sec('4. Limitations and possible directions','The method is light on hardware (frozen backbone, small adapters), so it runs on our RTX 3060, Kaggle or Colab and leaves room to try several changes. We have not committed to one yet. <b>(a) General-purpose backbone:</b> CLIP is not trained on medical images. <i>Direction:</i> a more recent or improved vision-language model, with a size-matched control. <b>(b) Checkpoint chosen on the test set, single runs:</b> our Brain run scored 92.04 at the chosen epoch against 90.25 at the last. <i>Direction:</i> select without the test set and report several seeds. <b>(c) Hand-set values, mismatched numbers:</b> branch weights look fixed by hand, and the paper and README differ on some zero-shot results (Liver CT: 76.24 against 81.18). <i>Direction:</i> hyperparameters (adapter placement and size, loss weights, shots, epochs), then the adapter design if time allows. We will compare against KNN and random baselines and fix a measurable hypothesis once a direction is chosen.')}
+  </div>
+  <div class="box"><h3 style="margin:0 0 6px">Before submitting</h3><ul class="tight">
+   <li>Put the text into the CVPR template and fit one page. Keep the figure out; it will not fit.</li>
+   <li>Paper details and numbers above were checked against our logs and the PDF first page. The code observations in item 4(c) and the claim in 4(a) are from my reading and should be re-checked.</li>
+   <li>No hypothesis is fixed yet; the project PDF requires a measurable one, so choose it after the first runs and before the 3 Jan review.</li>
+   <li>AI-use declaration (tool, version, purpose, extent, how checked) is required in the final report, not in this abstract.</li></ul></div>
+  </section>`;
+}
 function planPanel(){
   const total=WEEKS.reduce((a,w)=>a+w[2],0);
   const pct=t=>((t-T0)/(T1-T0)*100);
@@ -2180,7 +2200,7 @@ function show(id,push){
   if(!TABS.some(t=>t[0]===id))id='overview';
   TABS.forEach(t=>{const b=$('#tab-'+t[0]),p=$('#pan-'+t[0]);const on=t[0]===id;b.setAttribute('aria-selected',on);p.hidden=!on});
   const panel=$('#pan-'+id);
-  if(!built[id]){built[id]=1;panel.innerHTML=id==='overview'?overview():id==='plan'?planPanel():id==='glossary'?glossaryPanel():READERS[id]?readerPanel(id):paperPanel(PAPERS.find(p=>p.id===id));
+  if(!built[id]){built[id]=1;panel.innerHTML=id==='overview'?overview():id==='plan'?planPanel():id==='proposal'?proposalPanel():id==='glossary'?glossaryPanel():READERS[id]?readerPanel(id):paperPanel(PAPERS.find(p=>p.id===id));
     if(READERS[id])readerInit(id,panel);
     if(id==='plan'){const s=$('#pp');let sel='tda';try{sel=localStorage.getItem('shortlist-paper')||'tda'}catch(e){}s.value=sel;renderPlanDynamic(s.value);s.onchange=()=>{renderPlanDynamic(s.value);try{localStorage.setItem('shortlist-paper',s.value)}catch(e){}}}
     if(id!=='glossary'&&!READERS[id]){panel.querySelectorAll('.deck').forEach(d=>deckGo(d,0));annotate(panel);panel.querySelectorAll('.param').forEach(annotate)}}
@@ -2196,3 +2216,5 @@ pn.addEventListener('click',e=>{
 window.addEventListener('hashchange',()=>show(location.hash.slice(1)));
 show(location.hash.slice(1)||'overview');
 </script>
+
+</body></html>
