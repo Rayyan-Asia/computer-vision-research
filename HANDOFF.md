@@ -1,6 +1,6 @@
 # Handoff: MSAI6330 project (MVFA-AD leading; TDA and ClearCLIP reproduced)
 
-Last updated: 2026-12-10 02:00 EET · Branch: main · HEAD: the commit that updates this file, on top of 0c52793
+Last updated: 2026-12-12 08:30 EET · Branch: main · HEAD: 8d6f076 (plus uncommitted page changes, see Current state)
 
 ## Instructions for the new session
 Read this whole file, then the files under "Read first". Check that the repository matches "Current state" (it may have changed since). Tell the user in a few lines where things stand, then carry on with "Resume here" without waiting to be asked.
@@ -51,6 +51,7 @@ Candidates, none tested:
 - Kaggle allows only 2 GPU notebooks at once; no cancel command; the CLI status word can lag or mislead (read RUNNING for hours after cancellation).
 - Shell pipes under `set -o pipefail` turned a harmless `ls | head` into a failed stage; scripts without exit-code checks reported "ok" for stages that had failed.
 - Computer-use tools were not available to look at the user's browser.
+- `pdftotext -bbox` and `-bbox-layout` crash on the MVFA PDF; figure crop coordinates were read from 100 dpi page renders instead.
 - Artifact in-place republish of an artifact not published or fully read in the conversation is refused (about 110k tokens to read this page).
 - Raw `pdftotext -layout` of two-column papers is unusable; use plain `pdftotext` plus `.handoff/build/build.py`.
 - Margin side notes for vocabulary (user preferred hover). BoostAdapter, HILTTA, ATTA: wrong venue; ITTA needs a V100; CaFo unverifiable; MCM/GL-MCM likely ineligible.
@@ -71,6 +72,7 @@ For the user: final paper choice; Kaggle GPU quota left; whether to delete or ov
 For the instructor (not answered, as far as recorded): may a paper be shared between projects if the modifications differ; what counts as KNN and random baselines outside classification; is the 15% "paper analysis" the same as Stage 2/3; 30 or 31 Jan; is a review template expected.
 
 ## Current state
+- **Uncommitted (12 Dec):** `.handoff/shortlist.html` (MVFA paper figures, published as version 14), `.handoff/build/papertxt.json` (reader data now with embedded images) and new `.handoff/build/add_mvfa_figures.py` + `.handoff/build/mvfa_figs/*.png` (21 crops, about 2.6 MB; `add_mvfa_figures.py` rebuilds `papertxt.json`'s MVFA items with the pictures; the crops were cut from `papers/MVFA-AD (CVPR 2024).pdf` at 170 dpi, coordinates read by eye, so recheck edges if a crop looks cut). The user did not ask for a commit. Last pushed commit `8d6f076`.
 - Everything tracked is committed and pushed (9 Dec, the page's reproduction sections and this handoff included).
 - **History was squashed on 9 Dec** at the user's request: 29 commits became 6, identical file tree, authored and committed only by Rayyan-Asia, no AI attribution lines (the old root commit's Co-Authored-By trailer is gone); force-pushed. Backups: local branch `backup/pre-squash-2026-12-09` and `../research-repo-backup-2026-12-09.bundle` (outside the repo, 78 MB). Older commit hashes quoted anywhere refer to the old history.
 - Repository https://github.com/Rayyan-Asia/computer-vision-research is **public**.
@@ -206,7 +208,7 @@ Rejected or side references
 - https://github.com/ZrrSkywalker/CaFo
 
 ## Artifacts
-- **Paper Shortlist (current)** · https://claude.ai/artifact/N8mnyKWJRXqxX9rGAzDone · source `.handoff/shortlist.html` · version 9 (id `1796845206-59a2`), private · analysis, work plan, walkthroughs, paper readers, MVFA-AD tabs, reproduction results · **already current** (updated just before this handoff). To update: publish the same `file_path` (from a new session pass the `url`, after reading the live version).
+- **Paper Shortlist (current)** · https://claude.ai/artifact/N8mnyKWJRXqxX9rGAzDone · source `.handoff/shortlist.html` · version 14 (id `1797056616-2003`), private · analysis, work plan, walkthroughs, paper readers, MVFA-AD tabs, Kaggle reproduction sections, and on the **MVFA paper tab the 21 original figures and tables cropped from the PDF** (Figures 1 to 6, Tables 1 to 5 in the text, plus appendix Tables 6 to 11 and Figures 7 to 10; click a picture to enlarge) · **already current**. The user can also edit the page from another laptop: on 12 Dec a newer version appeared there (tables rebuilt from numbers, redrawn figures), the assistant merged onto it, then the user asked to remove it, so version 14 is the assistant's version without those edits. Always read the live version (or let the publish be refused and merge) before republishing. To update: publish the same `file_path`.
 - **Paper Shortlist (old)** · https://claude.ai/artifact/5BswBCnAHqWUccPrf7GpWs · outdated duplicate, left in place.
 - **RESEARCH_NOTES.md** (repo) · not updated for MVFA-AD or the Kaggle results: still needs the paper choice once confirmed.
 
