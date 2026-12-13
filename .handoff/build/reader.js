@@ -1,13 +1,9 @@
-/* ---------- paper reader tabs: original text with hoverable vocabulary (TDA, ClearCLIP) ---------- */
+/* ---------- paper reader tab: original text with hoverable vocabulary ---------- */
 const READERS={
- tdapaper:{k:'tda',title:'Efficient Test-Time Adaptation of Vision-Language Models',venue:'CVPR 2024',authors:'Karmanov, Guan, Lu, El Saddik, Xing',pages:'10 pages',
-  links:[['Paper page (CVPR open access)','https://openaccess.thecvf.com/content/CVPR2024/html/Karmanov_Efficient_Test-Time_Adaptation_of_Vision-Language_Models_CVPR_2024_paper.html'],['arXiv 2403.18293','https://arxiv.org/abs/2403.18293'],['Official code','https://github.com/kdiAAA/TDA']],
-  pdf:'papers/TDA (CVPR 2024).pdf',
-  run:['Positive Cache','Negative Cache','Benchmarks','Implementation details','Results on the OOD Benchmark']},
- ccpaper:{k:'cc',title:'ClearCLIP: Decomposing CLIP Representations for Dense Vision-Language Inference',venue:'ECCV 2024',authors:'Lan, Chen, Ke, Wang, Feng, Zhang',pages:'25 pages with appendix',
-  links:[['Paper page (ECVA)','https://ecva.net/papers/eccv_2024/papers_ECCV/html/6346_ECCV_2024_paper.php'],['arXiv 2407.12442','https://arxiv.org/abs/2407.12442'],['Official code','https://github.com/mc-lan/ClearCLIP']],
-  pdf:'papers/ClearCLIP (ECCV 2024).pdf',
-  run:['Vision-language pre-training','Open-vocabulary semantic segmentation','ViT architecture','Contrastive pre-training','Open-vocabulary dense inference','Residual connection','Feed-forward network','Our solution','Datasets & metric','Baselines','Ablation study','Different architectures','Effect of amplifying the norm of attention output','Quantitative results','Qualitative results','Acknowledgments']}
+ mvfapaper:{k:'mv',title:'Adapting Visual-Language Models for Generalizable Anomaly Detection in Medical Images',venue:'CVPR 2024 (Highlight)',authors:'Huang, Jiang, Feng, Zhang, Wang, Wang',pages:'16 pages (arXiv version, with appendix)',
+  links:[['Paper page (CVPR open access)','https://openaccess.thecvf.com/content/CVPR2024/html/Huang_Adapting_Visual-Language_Models_for_Generalizable_Anomaly_Detection_in_Medical_Images_CVPR_2024_paper.html'],['arXiv 2403.12570','https://arxiv.org/abs/2403.12570'],['Official code','https://github.com/MediaBrain-SJTU/MVFA-AD']],
+  pdf:'papers/MVFA-AD (CVPR 2024).pdf',
+  run:['Vanilla Anomaly Detection','Zero-/Few-Shot Anomaly Detection','Medical Anomaly Detection','Visual-Language Modeling','Multi-level Visual Feature Adapter (MVFA)','Visual-Language Feature Alignment','Language Feature Formatting','Discussion','Zero-Shot Branch','Few-Shot Branch','Datasets','Competing Methods and Baselines','Evaluation Protocols','Model Configuration and Training Details','Few-Shot Setting','Zero-Shot Setting','In-Domain Evaluation','Feature Adaptation vs. Feature Alignment','Feature Ensemble in Multi-Level']},
 };
 function readerPanel(id){
   const R=READERS[id],items=PAPERTXT[R.k];

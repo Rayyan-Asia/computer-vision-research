@@ -1,5 +1,8 @@
 import re,json,clean,build
-from finalize import fixchars
+def fixchars(t):
+    t=t.replace('f˜','f̃').replace('x̃','x̃').replace('ˆl','l̂').replace('lˆ','l̂')
+    t=t.replace('keyvalue','key-value').replace('state-ofthe-art','state-of-the-art').replace('state-ofthe-art','state-of-the-art').replace('ρpercentile','ρ-percentile')
+    return t
 SP=build.SP
 ps=clean.clean(SP+'mv_raw.txt',"Adapting Visual","References")
 def dehy(t): return build.dehy(t)
