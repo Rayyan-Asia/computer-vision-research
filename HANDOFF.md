@@ -14,7 +14,7 @@ Read this whole file, then `README.md` and `RESEARCH_NOTES.md`. Check that the r
 ## Resume here
 1. Ask the user whether the abstract is submitted (due 13 Dec) and for the remaining Kaggle weekly GPU quota.
 2. Plan week 3 of the work plan (page tab "Work plan"): fix the evaluation protocol (held-out validation split instead of test-set checkpoint choice, several seeds), add the KNN baseline (nearest-normal distance on frozen CLIP patch features) and the random baseline, start on the cheapest dataset (OCT17, about 0.8 h per training on a T4).
-3. Fix **one measurable hypothesis** before the 3 Jan review. Candidates, none committed: **LoRA on the CLIP encoder (user idea, 19 Dec: experimental but definitely to try later; details in `RESEARCH_NOTES.md` section 6)**; test-set selection inflates image AUC by at least 1 point; a newer or medical backbone (with a size-matched control) beats CLIP; hyperparameters (adapter placement and size, γ, shots, epochs). The user wants the proposal generic, not locked to one modification.
+3. Fix **one measurable hypothesis** before the 3 Jan review. Candidates, none committed: **LoRA and QLoRA on the CLIP encoder (user ideas, 19 Dec: experimental, to try both later; details in `RESEARCH_NOTES.md` section 6)**; test-set selection inflates image AUC by at least 1 point; a newer or medical backbone (with a size-matched control) beats CLIP; hyperparameters (adapter placement and size, γ, shots, epochs). The user wants the proposal generic, not locked to one modification.
 4. Read the code against the paper for the critical review; re-check the "code findings" below before quoting.
 
 ## Done
@@ -80,6 +80,9 @@ Swap OpenAI CLIP for a newer or medical CLIP (BiomedCLIP first), keep adapters a
 
 ### Contribution idea: LoRA (user idea 19 Dec, untested; reasoning from general knowledge)
 Low-rank (LoRA) updates on the frozen CLIP image encoder (attention projections, last few or all blocks), next to or instead of MVFA's adapters. Variables: layers and matrices, rank and alpha, adapters against LoRA against both at matched parameter count. Risks: overfitting with 4 shots; higher training memory than the current 4.7 GB (gradients through encoder blocks); no reuse of released checkpoints; the old pinned PyTorch stack may block `peft` (a manual LoRA layer is the fallback). Use the same validation-split selection and seeds as the other runs. Nothing has been run.
+
+### Contribution idea: QLoRA (user idea 19 Dec, untested; to try together with LoRA)
+LoRA with the frozen CLIP weights stored in 4-bit (NF4). Compare adapters only, LoRA and QLoRA on the same datasets, seeds and validation-split protocol, measuring AUC, GPU memory and time. Memory is not our main limit (4.7 GB peak; time is), so the saving may be small, and 4-bit weights may hurt patch features. QLoRA is designed for language models, so this is an experiment. Needs `bitsandbytes` (CUDA) and `peft`, which may not install on the official repo's old pinned stack: check on Kaggle first. Nothing has been run.
 
 ### Hardware
 Test runs fit the 6 GB RTX 3060 (3.3 GB); Brain training peaked at 4.7 GB (little headroom). The authors used one RTX 3090. Time, not memory, is the constraint: Kaggle sessions are capped at 12 h and there is a weekly GPU quota (about 30 h from sources, the user heard 40, unconfirmed).
