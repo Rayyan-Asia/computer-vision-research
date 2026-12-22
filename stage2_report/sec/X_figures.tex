@@ -1,0 +1,28 @@
+\clearpage
+\onecolumn
+\section*{Declarations (outside the 5-page limit)}
+\paragraph{Declaration of AI tool use.}
+\todo{Fill in and verify before submission: tool name and exact version, purpose, extent, verification.} Claude Code (Anthropic), model Claude Sonnet 5.5 (\texttt{claude-sonnet-5-5}), was used to help read the paper and the official code, to run and log the Kaggle reproduction, and to draft this report from the author's notes. Every number in this report was checked by the author against the run logs (\texttt{kaggle/mvfa/}) and the paper; the code claims in Sec.~\ref{sec:critique} were checked against the released code at commit \texttt{a30bf7b}. Proposed experiments have not been run.
+
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=0.9\textwidth]{figures/original/mvfa_fig2_architecture.png}
+\caption{Architecture of MVFA-AD. \textbf{Reproduced unchanged from Fig.~2 of Huang et al.~\cite{huang2024mvfa}} (original authors' figure, not our work). (a) training with multi-level adapters, (b) the adapter, (c) test-time two-branch comparison.}
+\label{fig:arch}
+\end{figure}
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=0.42\textwidth]{figures/original/mvfa_fig3_kshot.png}
+\caption{AUC against the number of shots $K$ on the six datasets. \textbf{Reproduced from Fig.~3 of Huang et al.~\cite{huang2024mvfa}.} Solid: AC; dotted: AS.}
+\label{fig:kshot}
+\end{figure}
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=0.9\textwidth]{figures/original/mvfa_fig5_segmentation.png}
+\caption{Anomaly segmentation on brain MRI, liver CT and retinal OCT, MVFA against April-GAN. \textbf{Reproduced from Fig.~5 of Huang et al.~\cite{huang2024mvfa}.}}
+\label{fig:seg}
+\end{figure}
+

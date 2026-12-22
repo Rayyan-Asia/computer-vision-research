@@ -1,0 +1,33 @@
+\section{Experimental Plan}
+\label{sec:plan}
+
+\paragraph{Hypotheses.} Thresholds are provisional and will be fixed before the final runs.
+\begin{itemize}
+\setlength\itemsep{0pt}
+\item \textbf{H1 (protocol).} Selecting the epoch on a held-out validation split instead of the test set lowers the mean test \AUCi{} of the same MVFA training by at least 1 point, averaged over $\ge3$ seeds and $\ge2$ datasets. Evidence so far is one run: the test-selected epoch is 1.3 points above the epoch mean on Brain.
+\item \textbf{H2 (LoRA).} Under the H1 protocol, adding rank-$r$ LoRA to the encoder attention projections raises mean test \AUCi{} over adapters-only MVFA by at least 1 point on average over the chosen datasets, at a trainable-parameter count within 25\% of the baseline. A result of no gain or a loss is also reportable.
+\item \textbf{H3 (QLoRA).} Quantising the frozen encoder to 4-bit NF4 while keeping LoRA reduces peak training memory by at least 25\% against fp16 LoRA, with at most 1 point of mean \AUCi{} loss.
+\end{itemize}
+
+\paragraph{Baselines.}
+\begin{enumerate}
+\setlength\itemsep{0pt}
+\item \emph{Original MVFA}: the released checkpoints (tested) and our own training with the original (test-selected) protocol.
+\item \emph{MVFA, honest protocol}: same code with validation selection and seeds. This is the baseline for H2 and H3.
+\item \emph{KNN baseline}: nearest-normal cosine distance on frozen, \emph{unadapted} CLIP patch features of the $K{=}4$ normal support images, scored as in the few-shot branch; no training and no text. It tests what the adapters add on top of CLIP.
+\item \emph{Random baseline}: uniform random scores per image and per pixel (expected AUC about 50), reported over seeds.
+\item Published numbers (April-GAN, WinCLIP, PatchCore) for context only, taken from the paper's Table~1.
+\end{enumerate}
+What counts as the KNN and random baselines for this task is to be confirmed with the instructor.
+
+\paragraph{Datasets.} The authors' preprocessed BMAD copies. Cheapest first: OCT17 (about 0.8\,h per training on the T4, estimated), then BrainMRI (3.3\,h, measured), RESC (about 1.7\,h) and LiverCT (about 1.8\,h), both estimated from test-set sizes. HIS and ChestXray are tested with released checkpoints only for the baseline, because ChestXray training is estimated at about 10\,h. A validation split is taken from the training pool (target-dataset images outside the support set, not the test set); its exact construction is to be fixed.
+
+\paragraph{Input and output.} Input: one medical image (resized to $240{\times}240$), the object name for the text prompts, and $K{=}4$ labelled support images of the target dataset. Output: an image-level anomaly score (AC) and a pixel-level anomaly map (AS).
+
+\paragraph{Metrics.} \AUCi{} and, where masks exist, \AUCp{}; mean and standard deviation over seeds, with a paired bootstrap confidence interval over test images for the differences used in H1 to H3. For H2 and H3 we also report trainable parameters, peak GPU memory and training time.
+
+\paragraph{Experiments.} Following the course structure, in two parts.
+\emph{Part 1, analysis of the pretrained design} (cheap): validation against test selection (H1), seed and support-set variance, and sensitivity to $\gamma$, branch weight $\beta$, adapter width, the number of shots and epochs.
+\emph{Part 2, design change}: LoRA ranks $\{4,8,16\}$ on the last 6 or on all 24 blocks; adapters only, LoRA only and both at matched parameter count (H2); fp16 LoRA against QLoRA (H3). If software blocks it (the repository pins an old PyTorch stack, so \texttt{peft} or \texttt{bitsandbytes} may not install), we write a small LoRA layer by hand, and the backbone swap remains the fallback.
+
+\paragraph{Risks.} With four training images LoRA may overfit; training memory will exceed the current 4.7\,GB because gradients flow through encoder blocks; the released checkpoints cannot be reused, so every configuration needs training; time, not memory, is the limit (Kaggle sessions are capped at 12\,h with a weekly quota), and so the number of seeds will be small.

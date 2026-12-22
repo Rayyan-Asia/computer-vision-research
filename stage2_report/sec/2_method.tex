@@ -1,0 +1,25 @@
+\section{Methodology of the Original Paper}
+\label{sec:method}
+
+Figure~\ref{fig:arch} (end of the report) shows the pipeline (Fig.~2 of the paper, reproduced unchanged); Fig.~\ref{fig:kshot} and Fig.~\ref{fig:seg} show the paper's few-shot curves and qualitative results.
+
+\paragraph{Backbone.} CLIP ViT-L/14 with 24 transformer blocks, split into four stages $S_1,\dots,S_4$ of six blocks, at $240{\times}240$ input. The image and text encoders are frozen.
+
+\paragraph{Multi-level visual feature adapters.} After each of the first three stages, a bottleneck adapter $A_l(F_l)=\mathrm{ReLU}(F_l^{\top}W_{l,1})W_{l,2}$ is applied and added back into the stream with a residual ratio $\gamma$ (the paper's Eq.~2):
+\begin{equation}
+F_l^{*}=\gamma\,A_l(F_l)^{\top}+(1-\gamma)\,F_l,\quad \gamma=0.1,
+\end{equation}
+and $F_l^{*}$ is the input of stage $S_{l+1}$. The adapters are therefore trained jointly through the later blocks. At the last stage a linear projector $P$ replaces the adapter. Each level has two parallel heads, a \emph{cls} head for image-level and a \emph{seg} head for pixel-level features, giving $F_{\text{cls},l}$ and $F_{\text{seg},l}$ for $l=1,\dots,4$. This is the CLIP-Adapter idea~\cite{gao2023clipadapter} repeated at several depths.
+
+\paragraph{Text side.} Two generic prompts (``normal [object]'', ``abnormal [object]'') are expanded with 35 templates and averaged into $F_{\text{text}}\in\mathbb{R}^{2\times d}$. The medical object name (brain, liver, retina, \dots) is the only domain knowledge.
+
+\paragraph{Training loss.} At every level $l$, patch features are matched to the text features and supervised by the lesion mask $S$ and the image label $c$:
+\begin{equation}
+\mathcal{L}_l=\lambda_1\mathrm{Dice}+\lambda_2\mathrm{Focal}+\lambda_3\mathrm{BCE},
+\end{equation}
+$\lambda_i{=}1$, and $\mathcal{L}_{\text{adapt}}=\sum_{l=1}^{4}\mathcal{L}_l$. Training uses Adam, learning rate $10^{-3}$, batch size 16, 50 epochs, on one RTX 3090.
+
+\paragraph{Test-time comparison.} Two branches are combined.
+\emph{Zero-shot branch}: the softmax of patch-to-text similarity, averaged over the four levels. \emph{Few-shot branch}: the adapted patch features of $K$ normal reference images form a memory bank $G$ per level, and the score is the cosine distance to the nearest memory feature, averaged over levels (PatchCore-style). The prediction is $c_{\text{pred}}=\beta_1c_{\text{zero}}+\beta_2c_{\text{few}}$ (and likewise for the map), with $\beta_1{=}\beta_2{=}0.5$.
+
+\paragraph{Protocol.} The benchmark follows BMAD~\cite{bao2023bmad}: HIS (histopathology), ChestXray, OCT17 and RESC (retinal OCT), BrainMRI, LiverCT. HIS, ChestXray and OCT17 are image-level only. \emph{Few-shot}: $K$ labelled images (normal and abnormal, with masks) of the target dataset. \emph{Zero-shot}: leave-one-out, training on the other datasets and testing on the held-out one.

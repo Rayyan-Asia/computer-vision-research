@@ -1,0 +1,44 @@
+% Stage 2 critical review, MSAI6330 Computer Vision. CVPR template (cvpr-org/author-kit).
+% Build: tectonic main.tex   (or pdflatex + bibtex + pdflatex x2)
+\documentclass[10pt,twocolumn,letterpaper]{article}
+
+\usepackage[pagenumbers]{cvpr}   % shows authors and page numbers (not the anonymous review mode)
+
+\input{preamble}
+
+\definecolor{cvprblue}{rgb}{0.21,0.49,0.74}
+\usepackage[pagebackref,breaklinks,colorlinks,allcolors=cvprblue]{hyperref}
+
+\def\paperID{}
+\def\confName{CVPR}
+\def\confYear{2027}
+
+\title{Critical Review of MVFA-AD: Adapting Vision-Language Models for\\
+Generalizable Anomaly Detection in Medical Images}
+
+\author{Rayyan Tawfieg\\
+Birzeit University, MSAI6330 Computer Vision\\
+West Bank, Palestine}
+
+\begin{document}
+\maketitle
+
+\input{sec/0_abstract}
+\input{sec/1_problem}
+\input{sec/2_method}
+\input{sec/3_critique}
+\input{sec/4_gap_modification}
+\input{sec/5_plan}
+\input{sec/6_conclusion}
+
+{
+  \small
+  \renewcommand{\topfraction}{0.95}\renewcommand{\dbltopfraction}{0.95}\setcounter{dbltopnumber}{3}
+  \bibliographystyle{ieeenat_fullname}
+  \bibliography{references}
+}
+
+% Everything below is excluded from the 5-page limit (references, plots, AI declaration).
+\input{sec/X_figures}
+
+\end{document}
