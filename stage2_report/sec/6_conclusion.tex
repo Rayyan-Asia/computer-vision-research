@@ -1,4 +1,0 @@
-\section{Conclusion}
-\label{sec:conclusion}
-
-MVFA-AD is a sensible and reproducible way to repurpose CLIP for medical anomaly detection: small adapters at four depths, trained against text prompts, plus a zero-shot and a nearest-neighbour branch at test time. We reproduced its released numbers to within 0.05 points on five of six datasets (0.13 on the sixth) and trained Brain from scratch to within 0.4 image AUC points. The headline numbers rest on test-set checkpoint selection, a single seed and support set, and test-set score scaling, and the paper omits simple baselines. Our proposed work first builds an honest protocol, with the KNN and random baselines, and then tests LoRA (and QLoRA) on the encoder against it. All planned experiments are still to be done.
