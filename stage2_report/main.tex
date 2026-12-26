@@ -14,7 +14,11 @@
 \usetikzlibrary{arrows.meta,positioning,calc,fit,backgrounds}
 \usepackage{pgfplots}
 \pgfplotsset{compat=1.16}
+\usepackage{microtype}
 \usepackage{caption}
+\hyphenpenalty=3000
+\tolerance=1500
+\emergencystretch=1.5em
 \captionsetup{font=small,labelfont=bf}
 \newcommand{\todo}[1]{\textbf{\color{red}[TODO: #1]}}
 \newcommand{\AUCi}{AUC$_{\text{img}}$}
@@ -41,20 +45,25 @@ West Bank, Palestine}
 This report reviews MVFA-AD (Huang et al., CVPR 2024), which adapts a frozen CLIP image encoder to
 zero- and few-shot anomaly detection in medical images using small residual adapters at four depths
 and a two-branch test (text prompts plus a nearest-neighbour memory of normal images). I ran the
-official code and its released checkpoints to check the reported results. The review finds
+official code and its released checkpoints to check the reported results. The review finds several
 weaknesses: the released training script keeps the epoch that scores best on the \emph{test} set,
-one seed and one fixed support set are used, the two branches are fused with test-set min-max
-scaling, the backbone is a general-purpose CLIP, and no KNN or random baseline is reported. I propose (i) a
-validation-split, multi-seed protocol and (ii) low-rank adaptation (LoRA) of the encoder, with QLoRA
-as a memory-saving variant, each tied to a measurable hypothesis. This report is a plan: none of the
-proposed experiments has been run.
+only one seed and one fixed support set are used, the two branches are fused with test-set min-max
+scaling, the backbone is a general-purpose CLIP, and no KNN or random baseline is reported. I
+propose (i) a validation-split, multi-seed experiment and (ii) low-rank adaptation (LoRA) of the
+encoder, with QLoRA as a memory-saving variant that uses quantization, each tied to a measurable hypothesis. This report is
+a plan: none of these experiments have been completed just yet.
 \end{abstract}
 
 \section{Problem and Motivation}
 \label{sec:problem}
 
-\paragraph{Task.} Medical anomaly detection (AD) asks a model to flag images that contain abnormal
-findings (a tumour, a retinal lesion, a metastasis) and to say where they are. Two outputs are
+\paragraph{Task.} Medical anomaly detection (AD) prompts a model to report images that with abnormal
+findings (a tumour for example) and to say where they are. 
+
+TODO
+
+
+Two outputs are
 scored: \emph{anomaly classification} (AC), an image-level decision, and \emph{anomaly segmentation}
 (AS), a pixel-level map. Both are measured with the area under the ROC curve (AUC). Labelled
 abnormal examples are scarce and expensive, and the appearance of ``abnormal'' changes with the
