@@ -199,55 +199,64 @@ I checked each point against the released code, except where marked.
 \item \textbf{Model selection on the test set.} In \texttt{train\_few.py}, \texttt{test()} is called
 on the test set in every epoch, but only the epoch with the best score is kept. The score is
 calculated as \AUCi{}+\AUCp{} for datasets with masks and \AUCi{} otherwise. No validation split
-exists. In my Brain (brain MRI) run the test score changes significantly from epoch to epoch, and the
+exists. In my Brain (brain MRI) run the test score changes significantly from epoch to epoch, and
+the
 persisted epoch scores above the epoch average (Fig.~\ref{fig:epochs}, Sec.~\ref{sec:repro}). This
 comes from one run, so the full effect is not established, but the paper does seem to report
 best-epoch-on-test numbers. The paper does not mention this, and the code does not warn about it.
 With only four training images, any change in the test set can change the best epoch, so this is
 optimistic.
 \item \textbf{One seed, one support set, no uncertainty.}
-The seed is fixed, which means the experiment is not repeated over different random initializations. In addition,
+The seed is fixed, which means the experiment is not repeated over different random initializations.
+In addition,
 the $K$ support images are read from a static file per dataset, so the architecture was not tested
-against different support sets for this ``memory bank'' branch. The paper also does not give a confidence
+against different support sets for this ``memory bank'' branch. The paper also does not give a
+confidence
 interval for the reported numbers. The combination of these three factors means small differences
 between methods cannot be judged reliably.
 \item \textbf{Transductive score fusion.} The branch scores are min-max scaled over the whole test
-set before averaging, which is impractical in a deployed system that sees one image at a time; the weights are not
+set before averaging, which is impractical in a deployed system that sees one image at a time; the
+weights are not
 tuned or ablated, so each branch is given equal weight.
 \item \textbf{Paper and code differ.} The code uses LeakyReLU where Eq.~2 uses ReLU, adapters at all
-four levels where the paper has three plus a projector, and, for Brain/Liver/RESC, the maximum of the
+four levels where the paper has three plus a projector, and, for Brain/Liver/RESC, the maximum of
+the
 pixel map as the image score, so AC there is derived from segmentation. Some zero-shot numbers also
 differ between the paper and the repository (Sec.~\ref{sec:repro}). The paper does not describe what
 is actually run. These are all slight discrepancies, but they do change the results of my runs.
-\item \textbf{Baselines.} There is no random or KNN baseline, and the few-shot branch alone
-(nearest-neighbour search on \emph{unadapted} CLIP patch features, a PatchCore-style baseline) is
-not reported, so the gain of the adapters is unclear. The compared methods use different supervision
-and several numbers are copied from other protocols. Table~4 (adapters against projectors) is
-zero-shot only.
-\item \textbf{Supervision cost hidden in the name.} ``Few-shot'' means $K$ normal \emph{and} $K$
-abnormal images with pixel masks for Brain, Liver and RESC, more than classical unsupervised AD
-assumes.
-\item \textbf{Benchmark validity.} Data are the authors' preprocessed BMAD copies (2D slices); the
-paper notes that MedCLIP's ChestXray strength comes from overlapping pre-training data, a general
-risk for medical backbones. The slice-level split policy is not discussed (not checked).
-\item \textbf{General-purpose backbone, no sensitivity study.} Only OpenAI CLIP ViT-L/14 is used, a
-model trained on natural photographs and captions rather than medical images, and an ageing one; the
-paper never tests a medical or newer vision-language model. Adapter size, placement, $\gamma$,
-$\beta$ and resolution are not varied. The paper's figure of AUC against $K$ shows how little data
-helps but not how stable.
+\item \textbf{Baselines.}
+There is no random or KNN baseline to compare against, and the few-shot branch alone
+(nearest-neighbour
+search on \emph{unadapted} CLIP patch features) is not reported, so the gain of the adapters is not
+explicitly clear. By ``unadapted'' I mean the vanilla CLIP patch features, compared against the
+trained ones
+in the paper. Compared methods use different supervision types in terms of the dataset, so comparing
+with others
+does not make a fair comparison.
+\item \textbf{Hidden supervision cost.} ``Few-shot'' means $K$ normal \emph{and} $K$ abnormal images
+with pixel masks for Brain, Liver and RESC. This is more than classical unsupervised AD assumes,
+which has no labelled abnormal data at all.
+\item \textbf{Benchmark validity.} The data are the authors' preprocessed BMAD copies (2D slices).
+MedCLIP's ChestXray strength comes from overlapping pre-training data, a risk for any medical
+backbone. In other words, the base model has seen the dataset before, and I am testing on the
+same data (data leak).
+\item \textbf{General-purpose backbone, no sensitivity study.} Only OpenAI CLIP ViT-L/14 is used,
+trained on natural photographs rather than medical images, and the paper never tests a medical or
+newer model that has been improved since then. Adapter size, placement, $\gamma$, $\beta$ and
+resolution are not varied or experimented with.
 \end{enumerate}
 
 \subsection{Reproduction check}
 \label{sec:repro}
-This is the only place where I report my own runs. I ran the official code unchanged: the released
-few-shot checkpoints ($K{=}4$) on the six test sets, and one training from scratch (Brain). The
-checkpoints reproduce the paper's few-shot numbers (Table~\ref{tab:repro}), and the Brain model is
-within 0.4 image AUC points of the reported value. The repository's zero-shot numbers differ from
-the paper (average image AUC 82.2 against 80.4; Liver 81.2 against 76.2) and my run matches the
-repository. Figure~\ref{fig:epochs} shows the test image AUC at every epoch of the Brain training:
-it varies between 87.8 and 92.3 (mean 90.8), the epoch kept by the script scores 92.0 and the last
-epoch 90.3, so selecting on the test set is worth about one point or more here. All numbers are from
-single runs.
+This is just a note that I have successfully run the official code and reproduced the paper's
+few-shot results (Table~\ref{tab:repro}). I also trained a Brain model from scratch and
+got within 0.4 image AUC points of the reported value. Some zero-shot results
+in the repository vary from the paper's (e.g.\ Liver 81.2 compared to 76.2), and my run matches the
+code's for obvious reasons. Figure~\ref{fig:epochs} shows the Brain test AUC at every epoch: it
+varies between 87.8
+and 92.3, and the epoch kept by the script (92.0) is above the last one (90.3). All from one run, so
+nothing official,
+but certainly an indication of optimistic numbers.
 
 \begin{table}[t]
 \centering
@@ -289,27 +298,30 @@ The script keeps the epoch with the best image plus pixel AUC on the test set.}
 \section{Research Gap}
 \label{sec:gap}
 
-\paragraph{Gap 1: evaluation protocol.} Checkpoints are chosen on the test set and nothing is
-repeated over seeds or support sets (Sec.~\ref{sec:critique}), so the headline numbers are an upper
-estimate and small differences between methods are uninterpretable.
+\paragraph{Gap 1: evaluation protocol.} During training the model is saved at the best epoch run
+against the test set, so the model is picked by looking at the answers it will later be benchmarked
+against. The model is made with one seed and one support set, which takes a hit on variance
+(Sec.~\ref{sec:critique}), so the headline numbers are an upper estimate and small differences
+between methods are uninterpretable, since they could be the result of noise from hand-picked
+choices (seed, support set, etc.).
 
 \paragraph{Gap 2: how the encoder is adapted.} MVFA adapts \emph{features} between frozen blocks;
-the encoder weights never change. Whether letting the attention layers themselves change a little
-(low-rank updates) transfers better to medical images has not been tested.
+hence the encoder itself is never updated. Whether some LoRA training on the encoder would transfer
+better to medical images has not been tested.
 
 \paragraph{Gap 3: the backbone.} CLIP was trained on natural images and captions, and the paper does
-not test a medical or newer vision-language model, or a size-matched control. Adapter size and
-placement, $\gamma$, the loss weights, the shots and the epochs are also not studied.
+not test a medical ``expert'' model, a newer model released since the paper was written, or a
+control. Adapter size and placement, $\gamma$, the loss weights, the shots and the epochs are also
+not experimented with.
 
 \section{Proposed Modification}
 \label{sec:modification}
-Everything below is a plan; none of it has been run. The proposal listed several candidates; I have
-narrowed them to the order below, and the choice stays open until the first results.
+Everything below is a plan; none of it has been run. The choice among the proposal's candidates stays open
+until the first results.
 
 \paragraph{Protocol fix (baseline for everything else).} Hold out part of the available data as a
 validation set, pick the epoch on it, report the test set once, and repeat over several seeds. This
-changes \emph{how} MVFA is trained and evaluated, not the architecture, and gives the honest
-baseline I compare modifications against.
+changes \emph{how} MVFA is trained and evaluated, and gives the honest baseline I compare against.
 
 \paragraph{LoRA on the CLIP image encoder (main modification).} Low-rank
 adaptation~\cite{hu2022lora} keeps a frozen weight $W$ and learns $W+\tfrac{\alpha}{r}BA$ with
@@ -321,16 +333,14 @@ matched number of trainable parameters; rank $r\in\{4,8,16\}$; number of blocks.
 
 \paragraph{QLoRA as a variant.} QLoRA~\cite{dettmers2023qlora} stores the frozen weights in 4-bit
 NF4 and trains LoRA matrices in higher precision. I test how much AUC quantisation costs and how
-much memory it saves; it was designed for large language models, so it may give little gain, since
-the baseline's training memory is already modest.
+much memory it saves; it was designed for large language models, so it may give little gain.
 
-\paragraph{Hyperparameter and design study.} Before changing the model I vary its existing design
-choices (Gap 3, Part 1 of Sec.~\ref{sec:plan}).
+\paragraph{Hyperparameter and design study.} Before changing the model, I vary its existing design
+choices (Part 1 of Sec.~\ref{sec:plan}).
 
-\paragraph{Backbone swap (fallback).} Replacing OpenAI CLIP by a medical or newer model such as
+\paragraph{Backbone swap (fallback).} Replacing OpenAI CLIP with a medical or newer model such as
 BiomedCLIP~\cite{zhang2023biomedclip}, with an OpenAI ViT-B/16 as a size-matched control. The code
 is tied to ViT-L/14, so this is a larger change; I keep it as the alternative if LoRA is blocked.
-I do not know of a published result for this combination.
 
 \section{Experimental Plan}
 \label{sec:plan}
@@ -359,13 +369,12 @@ H2 and H3.
 features of the $K{=}4$ normal support images, scored as in the few-shot branch; no training and no
 text. It tests what the adapters add on top of CLIP.
 \item \emph{Random baseline}: uniform random scores per image and pixel (expected AUC about 50).
-\item Published numbers (April-GAN, WinCLIP, PatchCore), for context only.
 \end{enumerate}
 What counts as KNN and random baselines here is to be confirmed with the instructor.
 
 \paragraph{Datasets.} The authors' preprocessed BMAD copies, cheapest first: OCT17, BrainMRI, RESC,
-LiverCT. HIS and ChestXray use released checkpoints only, because training ChestXray is too long for
-my compute. The validation split comes from the training pool (never the test set); its exact
+LiverCT. HIS and ChestXray use released checkpoints only (ChestXray takes too long to train for my
+compute). The validation split comes from the training pool, never the test set; its exact
 construction is to be fixed.
 
 \paragraph{Input and output.} Input: a medical image ($240{\times}240$), the object name for the
@@ -385,15 +394,14 @@ count (H2); fp16 LoRA against QLoRA (H3). If \texttt{peft} or \texttt{bitsandbyt
 on the repository's old stack, I write a small LoRA layer by hand.
 
 \paragraph{Risks.} With four training images LoRA may overfit; memory will rise; the released
-checkpoints cannot be reused; and time limits the number of seeds.
+checkpoints cannot be reused; and time limits the seeds.
 
 \section{Conclusion}
 \label{sec:conclusion}
 
 MVFA-AD is a sensible, reproducible way to repurpose CLIP for medical anomaly detection, but its
 numbers rest on test-set checkpoint selection and a single seed, and it omits simple baselines. I
-will first build an honest protocol with KNN and random baselines, then test LoRA (and QLoRA)
-against it. All experiments are still to be run.
+will first build an honest protocol with KNN and random baselines, then test LoRA and QLoRA.
 
 
 {
