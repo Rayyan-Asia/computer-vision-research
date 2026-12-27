@@ -179,42 +179,46 @@ to see if the model can generalize.
 \subsection{Strengths}
 \begin{itemize}
 \setlength\itemsep{0pt}
-\item \textbf{Well-matched design.} Freezing CLIP and training small residual adapters limits
-overfitting with $K\le16$ images, and the levels are trained jointly. The paper's ablation supports
-this: independent projectors instead of adapters lower zero-shot image AUC by 13.6 points on average
-(their Table~4), and the four-level ensemble beats the best single level (their Table~5).
-\item \textbf{Broad evaluation.} Six datasets, five modalities, zero- and few-shot, image and pixel
-level, with consistent gains over April-GAN and WinCLIP.
-\item \textbf{Reproducible and light.} Public code, checkpoints and data; the released checkpoints
-give the reported numbers (Sec.~\ref{sec:repro}), and the adapters are small enough for a single
-consumer GPU.
+\item \textbf{Well-matched design.} Keeping the CLIP encoder frozen and training only small adapters
+at four levels helps prevent overfitting with very few labelled examples ($K\le16$), and the levels
+are trained jointly. The paper's ablations support this: when the adapters are replaced by
+independent projectors(where the output is not passed on to the next level), 
+the zero-shot image AUC drops by 13.6 points on average (their Table~4), and
+the four-level ensemble beats the best single level (their Table~5).
+\item \textbf{Broad evaluation.} The evaluation was done across six datasets with five different modalities,
+ zero- and few-shot settings, as well as image-level and pixel-level outputs. 
+ The results show consistent gains over April-GAN and WinCLIP.
+\item \textbf{Reproducible and light.} Open source code, with its released checkpoints reproducing the reported numbers (Sec.~\ref{sec:repro})
+, and the adapters are resource friendly enough to run locally or on a free cloud GPU.
 \end{itemize}
 
 \subsection{Weaknesses, assumptions and experimental limitations}
 I checked each point against the released code, except where marked.
 \begin{enumerate}
 \setlength\itemsep{0pt}
-\item \textbf{Model selection on the test set.} In \texttt{train\_few.py} the training loop calls
-\texttt{test()} on the test loader after every epoch and saves the checkpoint whenever the score
-improves; the score is \AUCi{}+\AUCp{} for datasets with masks and \AUCi{} otherwise. No validation
-split exists. In my Brain run the test score changes noticeably from epoch to epoch, and the kept epoch scores
-above the epoch average (Fig.~\ref{fig:epochs}, Sec.~\ref{sec:repro}). This is one run, so the size
-of the effect is not established, but the paper's reported numbers are best-epoch-on-test numbers.
-With four training images and a noisy curve this is optimistic.
-\item \textbf{One seed, one support set, no uncertainty.} The seed is fixed and the $K$
-support images are read from a fixed file per dataset. Neither seed variance nor the choice of
-support images is measured, and no confidence intervals are given. Differences of one to two points,
-which several comparisons rest on, cannot be judged.
+\item \textbf{Model selection on the test set.} In \texttt{train\_few.py}, \texttt{test()} is called
+on the test set in every epoch, but only the epoch with the best score is kept. The score is
+calculated as \AUCi{}+\AUCp{} for datasets with masks and \AUCi{} otherwise. No validation split
+exists. In my Brain (brain MRI) run the test score changes significantly from epoch to epoch, and the
+persisted epoch scores above the epoch average (Fig.~\ref{fig:epochs}, Sec.~\ref{sec:repro}). This
+comes from one run, so the full effect is not established, but the paper does seem to report
+best-epoch-on-test numbers. The paper does not mention this, and the code does not warn about it.
+With only four training images, any change in the test set can change the best epoch, so this is
+optimistic.
+\item \textbf{One seed, one support set, no uncertainty.}
+The seed is fixed, which means the experiment is not repeated over different random initializations. In addition,
+the $K$ support images are read from a static file per dataset, so the architecture was not tested
+against different support sets for this ``memory bank'' branch. The paper also does not give a confidence
+interval for the reported numbers. The combination of these three factors means small differences
+between methods cannot be judged reliably.
 \item \textbf{Transductive score fusion.} The branch scores are min-max scaled over the whole test
-set before averaging, which a deployed system, seeing one image at a time, cannot do; the weights
-are not tuned or ablated.
-\item \textbf{Paper and code differ.} The paper's Eq.~2 uses ReLU and $\gamma=0.1$; the code uses
-LeakyReLU and mixes $0.8x+0.1\,\text{seg}+0.1\,\text{det}$. The paper describes the image score as a
-maximum (Eqs.~4--5), while the code uses a mean for HIS/ChestXray/OCT17 and the maximum of the pixel
-map for Brain/Liver/RESC, so AC on those three is derived from segmentation. The code also puts
-adapters at all four taps (blocks 6/12/18/24), where the paper has three adapters and a projector.
-None of this is wrong, but the paper does not describe what is actually run. Some reported
-zero-shot numbers also differ between the paper and the repository (Sec.~\ref{sec:repro}).
+set before averaging, which is impractical in a deployed system that sees one image at a time; the weights are not
+tuned or ablated, so each branch is given equal weight.
+\item \textbf{Paper and code differ.} The code uses LeakyReLU where Eq.~2 uses ReLU, adapters at all
+four levels where the paper has three plus a projector, and, for Brain/Liver/RESC, the maximum of the
+pixel map as the image score, so AC there is derived from segmentation. Some zero-shot numbers also
+differ between the paper and the repository (Sec.~\ref{sec:repro}). The paper does not describe what
+is actually run. These are all slight discrepancies, but they do change the results of my runs.
 \item \textbf{Baselines.} There is no random or KNN baseline, and the few-shot branch alone
 (nearest-neighbour search on \emph{unadapted} CLIP patch features, a PatchCore-style baseline) is
 not reported, so the gain of the adapters is unclear. The compared methods use different supervision
@@ -289,9 +293,8 @@ The script keeps the epoch with the best image plus pixel AUC on the test set.}
 repeated over seeds or support sets (Sec.~\ref{sec:critique}), so the headline numbers are an upper
 estimate and small differences between methods are uninterpretable.
 
-\paragraph{Gap 2: how the encoder is adapted.} MVFA adapts \emph{features} between frozen blocks:
-the encoder weights never change, and the only learned parameters are bottleneck adapters after
-blocks 6, 12, 18 and 24 in the code. Whether letting the attention layers themselves change a little
+\paragraph{Gap 2: how the encoder is adapted.} MVFA adapts \emph{features} between frozen blocks;
+the encoder weights never change. Whether letting the attention layers themselves change a little
 (low-rank updates) transfers better to medical images has not been tested.
 
 \paragraph{Gap 3: the backbone.} CLIP was trained on natural images and captions, and the paper does
@@ -300,22 +303,21 @@ placement, $\gamma$, the loss weights, the shots and the epochs are also not stu
 
 \section{Proposed Modification}
 \label{sec:modification}
-Everything below is a plan; none of it has been run. The proposal abstract listed several candidates
-(backbone, evaluation, hyperparameters and design, baselines); I have narrowed them to the order
-below, and the choice stays open until the first results.
+Everything below is a plan; none of it has been run. The proposal listed several candidates; I have
+narrowed them to the order below, and the choice stays open until the first results.
 
 \paragraph{Protocol fix (baseline for everything else).} Hold out part of the available data as a
-validation set, pick the epoch on it, report the test set once, and repeat over several seeds (and
-over support sets if time allows). This changes \emph{how} MVFA is trained and evaluated, not the
-architecture; it gives the honest baseline I compare modifications against.
+validation set, pick the epoch on it, report the test set once, and repeat over several seeds. This
+changes \emph{how} MVFA is trained and evaluated, not the architecture, and gives the honest
+baseline I compare modifications against.
 
 \paragraph{LoRA on the CLIP image encoder (main modification).} Low-rank
 adaptation~\cite{hu2022lora} keeps a frozen weight $W$ and learns $W+\tfrac{\alpha}{r}BA$ with
 $B\in\mathbb{R}^{d\times r}$, $A\in\mathbb{R}^{r\times d}$, $r\ll d$. I add such updates to the
-attention projections ($q,k,v$, out) of the last $n$ blocks (or all blocks), keeping the MVFA
-adapters, the losses, the text branch and the two-branch test unchanged. Unlike MVFA, which only inserts
-modules \emph{between} blocks, this changes the attention itself. Variants: adapters only (baseline) against LoRA only against both, compared at
-a matched number of trainable parameters; rank $r\in\{4,8,16\}$; number of blocks.
+attention projections of the last $n$ blocks (or all blocks), keeping the MVFA adapters, losses, text
+branch and two-branch test unchanged. Unlike MVFA, which only inserts modules \emph{between} blocks,
+this changes the attention itself. Variants: adapters only (baseline), LoRA only and both, at a
+matched number of trainable parameters; rank $r\in\{4,8,16\}$; number of blocks.
 
 \paragraph{QLoRA as a variant.} QLoRA~\cite{dettmers2023qlora} stores the frozen weights in 4-bit
 NF4 and trains LoRA matrices in higher precision. I test how much AUC quantisation costs and how
@@ -350,22 +352,21 @@ peak training memory by at least 25\% against fp16 LoRA, with at most 1 point of
 \begin{enumerate}
 \setlength\itemsep{0pt}
 \item \emph{Original MVFA}: the released checkpoints (tested) and my own training with the original
-(test-selected) protocol.
-\item \emph{MVFA, honest protocol}: same code with validation selection and seeds. This is the
-baseline for H2 and H3.
+protocol.
+\item \emph{MVFA, honest protocol}: same code with validation selection and seeds; the baseline for
+H2 and H3.
 \item \emph{KNN baseline}: nearest-normal cosine distance on frozen, \emph{unadapted} CLIP patch
 features of the $K{=}4$ normal support images, scored as in the few-shot branch; no training and no
 text. It tests what the adapters add on top of CLIP.
-\item \emph{Random baseline}: uniform random scores per image and per pixel (expected AUC about 50),
-reported over seeds.
+\item \emph{Random baseline}: uniform random scores per image and pixel (expected AUC about 50).
 \item Published numbers (April-GAN, WinCLIP, PatchCore), for context only.
 \end{enumerate}
 What counts as KNN and random baselines here is to be confirmed with the instructor.
 
 \paragraph{Datasets.} The authors' preprocessed BMAD copies, cheapest first: OCT17, BrainMRI, RESC,
-LiverCT. HIS and ChestXray use released checkpoints only, for the baseline, because training
-ChestXray is too long for my compute. The validation split comes from the training pool (images
-outside the support set, never the test set); its exact construction is to be fixed.
+LiverCT. HIS and ChestXray use released checkpoints only, because training ChestXray is too long for
+my compute. The validation split comes from the training pool (never the test set); its exact
+construction is to be fixed.
 
 \paragraph{Input and output.} Input: a medical image ($240{\times}240$), the object name for the
 text prompts and $K{=}4$ labelled support images. Output: an image-level score (AC) and a pixel-level
@@ -378,11 +379,10 @@ also report trainable parameters, peak memory and training time.
 \paragraph{Experiments.} In two parts, following the course structure.
 \emph{Part 1, analysis of the pretrained design} (cheap): validation against test selection (H1),
 seed and support-set variance, and sensitivity to $\gamma$, $\beta$, the loss weights $\lambda_i$,
-adapter width and placement, the number of shots and epochs. \emph{Part 2, design change}: LoRA
-ranks $\{4,8,16\}$ on the last 6 or all 24 blocks; adapters only, LoRA only and both at matched
-parameter count (H2); fp16 LoRA against QLoRA (H3). If \texttt{peft} or \texttt{bitsandbytes} will
-not install on the repository's old PyTorch stack, I write a small LoRA layer by hand; the backbone
-swap remains the fallback.
+adapter width and placement, the shots and the epochs. \emph{Part 2, design change}: LoRA ranks
+$\{4,8,16\}$ on the last 6 or all 24 blocks; adapters only, LoRA only and both at matched parameter
+count (H2); fp16 LoRA against QLoRA (H3). If \texttt{peft} or \texttt{bitsandbytes} will not install
+on the repository's old stack, I write a small LoRA layer by hand.
 
 \paragraph{Risks.} With four training images LoRA may overfit; memory will rise; the released
 checkpoints cannot be reused; and time limits the number of seeds.
