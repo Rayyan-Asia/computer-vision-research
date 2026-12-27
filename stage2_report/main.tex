@@ -319,9 +319,10 @@ not experimented with.
 Everything below is a plan; none of it has been run. The choice among the proposal's candidates stays open
 until the first results.
 
-\paragraph{Protocol fix (baseline for everything else).} Hold out part of the available data as a
-validation set, pick the epoch on it, report the test set once, and repeat over several seeds. This
-changes \emph{how} MVFA is trained and evaluated, and gives the honest baseline I compare against.
+\paragraph{Protocol fix (baseline for everything else).} Hold out part of the data for validation,
+pick the epoch on it, and report the test set once. Then repeat this over several seeds. This way I
+change how the model is trained without changing the architecture, and I have an honest baseline to
+compare against.
 
 \paragraph{LoRA on the CLIP image encoder (main modification).} Low-rank
 adaptation~\cite{hu2022lora} keeps a frozen weight $W$ and learns $W+\tfrac{\alpha}{r}BA$ with
