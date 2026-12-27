@@ -57,52 +57,59 @@ a plan: none of these experiments have been completed just yet.
 \section{Problem and Motivation}
 \label{sec:problem}
 
-\paragraph{Task.} Medical anomaly detection (AD) prompts a model to report images that with abnormal
-findings (a tumour for example) and to say where they are. 
+\paragraph{Task.} Medical anomaly detection (AD) asks a model to flag images that contain abnormal
+findings (a tumour, for example) and to say where they are. Two outputs are used for scoring:
+\emph{anomaly classification} (AC), an image-level decision (class classification), and \emph{anomaly segmentation} (AS), a
+pixel-level map. Both are measured with the area under the ROC curve (AUC). Labelled abnormal
+examples are scarce and costly to obtain, and ``abnormal'' looks different across modalities and
+organs. For example, a tumour in a brain MRI looks different from a tumour in a liver CT, so a
+detector trained for one organ may not generalise to another. The goal is a detector that works
+across modalities and organs with very few labelled examples.
 
-TODO
+\paragraph{Why it is hard.} The paper names three gaps. (1) \emph{Task gap}:
+CLIP~\cite{radford2021clip} was trained to give images a description, but AD needs to determine whether
+the object is normal or abnormal.(2)\emph{Domain gap}: CLIP was trained on normal and natural images, it 
+was not trained on medical images or captions.(3) \emph{Generalisation}: 
+The detector needs to be able to generalize to be able to detect anomalies in medical images
+across images it may have not seen before (Zero-shot K -> 0) or has seen very few examples of $K$ labelled images 
+of the target (few-shot, $K\in\{2,4,8,16\}$).
 
+\paragraph{Prior work.} Classical AD is simple: train on normal images only, so the model learns what
+``normal'' looks like, and then score how far a test image is from normal.
+PatchCore~\cite{roth2022patchcore} stores a bank of normal patch features and scores a test patch
+by the distance to its nearest neighbour in the bank. RD4AD~\cite{deng2022rd4ad} uses reverse
+distillation, a two-stage design: a frozen pretrained network turns a normal image into a compact
+feature summary, and a second network learns to rebuild the first network's features from that
+summary. Because the second network only practises on normal images, it rebuilds abnormal regions
+badly, and this reconstruction error is the anomaly score. However, these methods need many normal
+images per class and can leave an ambiguous decision boundary. Semi-supervised methods
+(DRA~\cite{ding2022dra}, BGAD~\cite{yao2023bgad}) add a few abnormal examples. Vision-language
+methods use CLIP~\cite{radford2021clip}: WinCLIP~\cite{jeong2023winclip} scores windows (a sliding
+window over the image) against ``normal / abnormal'' text prompts with no training, and
+April-GAN~\cite{chen2023aprilgan} learns linear projections (a learned matrix multiplication) of
+CLIP features with pixel-level supervision. None of these was designed for medical images, and the
+medical alternative MedCLIP~\cite{wang2022medclip} is strong mainly where its pre-training data
+overlaps the benchmark. In this case the shared data was chest X-rays, so MedCLIP is strong on that
+modality but not on others.
 
-Two outputs are
-scored: \emph{anomaly classification} (AC), an image-level decision, and \emph{anomaly segmentation}
-(AS), a pixel-level map. Both are measured with the area under the ROC curve (AUC). Labelled
-abnormal examples are scarce and expensive, and the appearance of ``abnormal'' changes with the
-modality (MRI, CT, OCT, X-ray, histology) and the organ, so a detector trained for one setting
-rarely transfers to another.
-
-\paragraph{Why it is hard.} The paper names three gaps. (1) \emph{Task gap}: CLIP's image encoder
-captures what an image is about, while AD needs to notice what is wrong whatever the object is. (2)
-\emph{Domain gap}: CLIP was trained on natural photographs and captions. (3) \emph{Generalisation}:
-the detector should work on modalities and organs unseen during training (zero-shot) or after seeing
-only $K$ labelled images of the target (few-shot, $K\in\{2,4,8,16\}$).
-
-\paragraph{Prior work.} Classical AD trains on normal images only and scores distance from
-normality: PatchCore~\cite{roth2022patchcore} stores a memory bank of normal patch features and
-scores a test patch by its nearest-neighbour distance, RD4AD~\cite{deng2022rd4ad} uses reverse
-distillation. These need many normal images per class and can leave an ambiguous decision boundary.
-Semi-supervised methods (DRA~\cite{ding2022dra}, BGAD~\cite{yao2023bgad}) add a few abnormal
-examples. Vision-language methods use CLIP~\cite{radford2021clip}: WinCLIP~\cite{jeong2023winclip}
-scores windows against ``normal / abnormal'' text prompts with no training, and
-April-GAN~\cite{chen2023aprilgan} learns linear projections of CLIP features with pixel-level
-supervision. None of these was designed for medical images, and the medical alternative
-MedCLIP~\cite{wang2022medclip} is strong mainly where its pre-training data overlaps the benchmark.
-
-\paragraph{The paper.} Huang et al.~\cite{huang2024mvfa} (``MVFA'') ask how to turn a frozen
-natural-image CLIP into a medical detector that generalises across modalities with very little data.
-Their contributions are: (a) the first adaptation of a vision-language model to zero-/few-shot
-medical AD; (b) a multi-level residual adapter design trained with pixel-wise vision-language
-alignment; (c) a benchmark study over six datasets from five modalities, where MVFA improves average
+\paragraph{The paper.} Huang et al.~\cite{huang2024mvfa} (``MVFA'')
+ask how to turn a frozen a normal-image CLIP into a medical anomaly detector across different modalities
+with very few data, with proper generalisation, without overfitting, and being able to detect on unforseen 
+modalities. Their contributions are: 
+(a) the first adaptation of a vision-language model to zero-/few-shot medical AD;(b) a multi-level residual adapter architecture trained with pixel-wise vision-language
+alignment (the patches); (c) a benchmark study over six datasets from five modalities, where MVFA improves average
 AUC over April-GAN by 6.24 / 2.03 points (AC / AS, zero-shot) and 7.33 / 2.37 points (few-shot,
 $K{=}4$).
 
-\paragraph{Why I chose this paper.} I wanted a topic where a computer vision method has a real-world
-purpose, and medical anomaly detection is one: labelled abnormal scans are rare and a wrong miss is
-costly. MVFA-AD is a CVPR 2024 Highlight with public code (MIT), released checkpoints and public
-data. Its backbone is frozen and few parameters are trained, so it fits my limited hardware (a single consumer GPU
-or free cloud notebooks), and I could confirm that early by running it. It also leaves
-clear room for a modification of my own: its training script selects checkpoints on the test set, it
-relies on a general-purpose backbone (CLIP) that was never trained on medical images, and it omits
-simple baselines (Sec.~\ref{sec:critique}). 
+\paragraph{Why I chose this paper.} I wanted a subject that applies in the real world, has a clear
+purpose and a research gap, and falls in the medical domain. Medical anomaly detection fits these
+criteria: labelled abnormal scans are rare, and a missed detection is costly and can harm the
+patient. MVFA-AD is a CVPR 2024 Highlight with open-source code, released checkpoints and public
+data. It uses a frozen CLIP backbone, which makes it easy to run on lower-end hardware, as I
+confirmed by running it. That leaves me room to experiment with the architecture and see whether I
+can improve it. Its training script selects checkpoints on the test set, it relies on a
+general-purpose backbone that was not trained on medical images, and it does not include simple
+baselines such as KNN or random scoring (Sec.~\ref{sec:critique}).
 
 \section{Methodology of the Original Paper}
 \label{sec:method}
@@ -197,20 +204,17 @@ which several comparisons rest on, cannot be judged.
 set, then averaged with fixed weights 0.5/0.5. A deployed system sees one image at a time and has no
 test-set minimum or maximum; the weights are not tuned or ablated.
 \item \textbf{Paper and code differ.} The paper's Eq.~2 uses ReLU and $\gamma=0.1$; the code uses
-LeakyReLU and mixes $0.8x+0.1\,\text{seg}+0.1\,\text{det}$ (an adapter share of 0.2). The paper
-describes the image score as a maximum (Eqs.~4--5), while the code uses a mean for the image-level
-branch of HIS/ChestXray/OCT17 and the maximum of the pixel map for Brain/Liver/RESC, so AC on those
-three is derived from segmentation. The code also puts adapters at all four taps (blocks
-6/12/18/24), where the paper has three adapters and a projector, and the weights file is
-ViT-L-14-336 while images are resized to 240. None of this is wrong, but the paper does not describe
-what is actually run. Some reported zero-shot numbers also differ between the paper and the
-repository (Sec.~\ref{sec:repro}).
+LeakyReLU and mixes $0.8x+0.1\,\text{seg}+0.1\,\text{det}$. The paper describes the image score as a
+maximum (Eqs.~4--5), while the code uses a mean for HIS/ChestXray/OCT17 and the maximum of the pixel
+map for Brain/Liver/RESC, so AC on those three is derived from segmentation. The code also puts
+adapters at all four taps (blocks 6/12/18/24), where the paper has three adapters and a projector.
+None of this is wrong, but the paper does not describe what is actually run. Some reported
+zero-shot numbers also differ between the paper and the repository (Sec.~\ref{sec:repro}).
 \item \textbf{Baselines.} There is no random or KNN baseline, and the few-shot branch alone
-(nearest-neighbour search on \emph{unadapted} CLIP patch features, i.e.\ a PatchCore-style baseline
-with $K$ images) is not reported, so the gain of the adapters over their own few-shot comparison is
-unclear. The compared methods use different supervision (full-normal-shot, few-normal-shot,
-few-shot) and several numbers are copied from other protocols. Table~4 (adapters against projectors)
-is zero-shot only.
+(nearest-neighbour search on \emph{unadapted} CLIP patch features, a PatchCore-style baseline) is
+not reported, so the gain of the adapters is unclear. The compared methods use different supervision
+and several numbers are copied from other protocols. Table~4 (adapters against projectors) is
+zero-shot only.
 \item \textbf{Supervision cost hidden in the name.} ``Few-shot'' means $K$ normal \emph{and} $K$
 abnormal images with pixel masks for Brain, Liver and RESC, more than classical unsupervised AD
 assumes.
@@ -226,16 +230,15 @@ helps but not how stable.
 
 \subsection{Reproduction check}
 \label{sec:repro}
-This is the only place where I report my own runs. I ran the official code unchanged: the authors'
-released few-shot checkpoints ($K{=}4$) on the six test sets, and one training from scratch (Brain).
-The released checkpoints reproduce the paper's few-shot numbers (Table~\ref{tab:repro}), and the
-from-scratch Brain model is within 0.4 image AUC points of the reported value. The zero-shot numbers
-in the repository differ from the paper (average image AUC 82.2 against 80.4; Liver 81.2 against
-76.2) and my run matches the repository, so the discrepancy predates my run.
-Figure~\ref{fig:epochs} shows the test image AUC of the Brain training at every epoch: it varies
-between 87.8 and 92.3 (mean 90.8), the epoch kept by the script scores 92.0, and the last epoch
-scores 90.3, so selecting on the test set is worth about one point or more here. All numbers are
-from single runs.
+This is the only place where I report my own runs. I ran the official code unchanged: the released
+few-shot checkpoints ($K{=}4$) on the six test sets, and one training from scratch (Brain). The
+checkpoints reproduce the paper's few-shot numbers (Table~\ref{tab:repro}), and the Brain model is
+within 0.4 image AUC points of the reported value. The repository's zero-shot numbers differ from
+the paper (average image AUC 82.2 against 80.4; Liver 81.2 against 76.2) and my run matches the
+repository. Figure~\ref{fig:epochs} shows the test image AUC at every epoch of the Brain training:
+it varies between 87.8 and 92.3 (mean 90.8), the epoch kept by the script scores 92.0 and the last
+epoch 90.3, so selecting on the test set is worth about one point or more here. All numbers are from
+single runs.
 
 \begin{table}[t]
 \centering
@@ -282,10 +285,9 @@ repeated over seeds or support sets (Sec.~\ref{sec:critique}), so the headline n
 estimate and small differences between methods are uninterpretable.
 
 \paragraph{Gap 2: how the encoder is adapted.} MVFA adapts \emph{features} between frozen blocks:
-the encoder weights never change, and the only learned parameters are bottleneck adapters (width
-768) in the stream after blocks 6, 12, 18 and 24 in the code. Whether letting the attention layers
-themselves change a little (low-rank updates) transfers better to medical images has not been
-tested, nor how much the frozen encoder can be compressed.
+the encoder weights never change, and the only learned parameters are bottleneck adapters after
+blocks 6, 12, 18 and 24 in the code. Whether letting the attention layers themselves change a little
+(low-rank updates) transfers better to medical images has not been tested.
 
 \paragraph{Gap 3: the backbone.} CLIP was trained on natural images and captions, and the paper does
 not test whether a medical or newer vision-language model, or a size-matched control, does better.
@@ -307,9 +309,8 @@ architecture; it gives the honest baseline I compare modifications against.
 adaptation~\cite{hu2022lora} keeps a frozen weight $W$ and learns $W+\tfrac{\alpha}{r}BA$ with
 $B\in\mathbb{R}^{d\times r}$, $A\in\mathbb{R}^{r\times d}$, $r\ll d$. I add such updates to the
 attention projections ($q,k,v$, out) of the last $n$ blocks (or all blocks), keeping the MVFA
-adapters, the losses, the text branch and the two-branch test unchanged. It differs from the
-original in that MVFA only inserts new modules \emph{between} blocks and never modifies the
-attention mechanism. Variants: adapters only (baseline) against LoRA only against both, compared at
+adapters, the losses, the text branch and the two-branch test unchanged. Unlike MVFA, which only inserts
+modules \emph{between} blocks, this changes the attention itself. Variants: adapters only (baseline) against LoRA only against both, compared at
 a matched number of trainable parameters; rank $r\in\{4,8,16\}$; number of blocks.
 
 \paragraph{QLoRA as a variant.} QLoRA~\cite{dettmers2023qlora} stores the frozen weights in 4-bit
@@ -358,40 +359,38 @@ reported over seeds.
 \end{enumerate}
 What counts as KNN and random baselines here is to be confirmed with the instructor.
 
-\paragraph{Datasets.} The authors' preprocessed BMAD copies. Cheapest first: OCT17, then BrainMRI,
-RESC and LiverCT. HIS and ChestXray are tested with released checkpoints only for the baseline,
-because training ChestXray is too long for my compute. A
-validation split is taken from the training pool (target-dataset images outside the support set, not
-the test set); its exact construction is to be fixed.
+\paragraph{Datasets.} The authors' preprocessed BMAD copies, cheapest first: OCT17, BrainMRI, RESC,
+LiverCT. HIS and ChestXray use released checkpoints only, for the baseline, because training
+ChestXray is too long for my compute. The validation split comes from the training pool (images
+outside the support set, never the test set); its exact construction is to be fixed.
 
-\paragraph{Input and output.} Input: one medical image ($240{\times}240$), the object name for the
-text prompts, and $K{=}4$ labelled support images. Output: an image-level score (AC) and a
-pixel-level anomaly map (AS).
+\paragraph{Input and output.} Input: a medical image ($240{\times}240$), the object name for the
+text prompts and $K{=}4$ labelled support images. Output: an image-level score (AC) and a pixel-level
+map (AS).
 
 \paragraph{Metrics.} \AUCi{} and, where masks exist, \AUCp{}; mean and standard deviation over
 seeds, with a paired bootstrap confidence interval for the differences in H1 to H3. For H2 and H3 I
 also report trainable parameters, peak GPU memory and training time.
 
-\paragraph{Experiments.} Following the course structure, in two parts.
+\paragraph{Experiments.} In two parts, following the course structure.
 \emph{Part 1, analysis of the pretrained design} (cheap): validation against test selection (H1),
-seed and support-set variance, and sensitivity to $\gamma$, branch weight $\beta$, the loss weights
-$\lambda_i$, adapter width and placement, the number of shots and epochs.
-\emph{Part 2, design change}: LoRA ranks $\{4,8,16\}$ on the last 6 or on all 24 blocks; adapters
-only, LoRA only and both at matched parameter count (H2); fp16 LoRA against QLoRA (H3). If software
-blocks it (the repository pins an old PyTorch stack, so \texttt{peft} or \texttt{bitsandbytes} may
-not install), I write a small LoRA layer by hand, and the backbone swap remains the fallback.
+seed and support-set variance, and sensitivity to $\gamma$, $\beta$, the loss weights $\lambda_i$,
+adapter width and placement, the number of shots and epochs. \emph{Part 2, design change}: LoRA
+ranks $\{4,8,16\}$ on the last 6 or all 24 blocks; adapters only, LoRA only and both at matched
+parameter count (H2); fp16 LoRA against QLoRA (H3). If \texttt{peft} or \texttt{bitsandbytes} will
+not install on the repository's old PyTorch stack, I write a small LoRA layer by hand; the backbone
+swap remains the fallback.
 
-\paragraph{Risks.} With four training images LoRA may overfit; training memory will rise; the
-released checkpoints cannot be reused, so every configuration needs training; and time is the limit
-(free cloud GPU sessions are capped), so the number of seeds will be small.
+\paragraph{Risks.} With four training images LoRA may overfit; training memory will rise; the released
+checkpoints cannot be reused; and time limits the number of seeds.
 
 \section{Conclusion}
 \label{sec:conclusion}
 
 MVFA-AD is a sensible, reproducible way to repurpose CLIP for medical anomaly detection, but its
-headline numbers rest on test-set checkpoint selection, a single seed and support set, and the paper
-omits simple baselines. My work will first build an honest protocol with KNN and random baselines,
-then test LoRA (and QLoRA) on the encoder against it. All experiments are still to be run.
+headline numbers rest on test-set checkpoint selection and a single seed, and it omits simple
+baselines. My work will first build an honest protocol with KNN and random baselines, then test LoRA
+(and QLoRA) against it. All experiments are still to be run.
 
 
 {
