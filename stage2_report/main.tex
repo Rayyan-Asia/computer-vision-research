@@ -120,14 +120,14 @@ qualitative results.
 
 \begin{figure*}[t]
 \centering
-\includegraphics[width=0.68\textwidth]{figures/original/mvfa_fig2_architecture.png}
+\includegraphics[width=0.6\textwidth]{figures/original/mvfa_fig2_architecture.png}
 \caption{Architecture of MVFA-AD. \textbf{Reproduced unchanged from Fig.~2 of Huang et
 al.~\cite{huang2024mvfa}} (original authors' figure, not my work). (a) training with multi-level
 adapters, (b) the adapter, (c) test-time two-branch comparison.}
 \label{fig:arch}
 \end{figure*}
 
-\paragraph{Backbone.} CLIP ViT-L/14 with 24 transformer blocks, split into four stages
+\paragraph{Foundational backbone.} CLIP ViT-L/14 with 24 transformer blocks, split into four stages
 $S_1,\dots,S_4$ of six blocks, at $240{\times}240$ input. The image and text encoders are frozen.
 
 \paragraph{Multi-level visual feature adapters.} After each of the first three stages, a bottleneck
@@ -138,7 +138,7 @@ F_l^{*}=\gamma\,A_l(F_l)^{\top}+(1-\gamma)\,F_l,\quad \gamma=0.1,
 \end{equation}
 and $F_l^{*}$ is the input of stage $S_{l+1}$. The adapters are therefore trained jointly through
 the later blocks. At the last stage a linear projector $P$ replaces the adapter. Each level has two
-parallel heads, a \emph{cls} head for image-level and a \emph{seg} head for pixel-level features,
+parallel heads, a \emph{class} head for image-level and a \emph{segmentation} head for pixel-level features,
 giving $F_{\text{cls},l}$ and $F_{\text{seg},l}$ for $l=1,\dots,4$. This is the CLIP-Adapter
 idea~\cite{gao2023clipadapter} repeated at several depths.
 
@@ -151,21 +151,27 @@ supervised by the lesion mask $S$ and the image label $c$:
 \begin{equation}
 \mathcal{L}_l=\lambda_1\mathrm{Dice}+\lambda_2\mathrm{Focal}+\lambda_3\mathrm{BCE},
 \end{equation}
-$\lambda_i{=}1$, and $\mathcal{L}_{\text{adapt}}=\sum_{l=1}^{4}\mathcal{L}_l$. Training uses Adam,
+So in practice the loss is a weighted sum of the Dice loss (which compares the predicted and
+ground-truth masks), the Focal loss and the binary cross-entropy (BCE) loss, with
+$\lambda_i{=}1$ and $\mathcal{L}_{\text{adapt}}=\sum_{l=1}^{4}\mathcal{L}_l$. Training uses Adam,
 learning rate $10^{-3}$, batch size 16, 50 epochs, on one RTX 3090.
 
 \paragraph{Test-time comparison.} Two branches are combined.
-\emph{Zero-shot branch}: the softmax of patch-to-text similarity, averaged over the four levels.
+\emph{Zero-shot branch}: the softmax of patch-to-text similarity, averaged over the four levels (adapters).
 \emph{Few-shot branch}: the adapted patch features of $K$ normal reference images form a memory bank
 $G$ per level, and the score is the cosine distance to the nearest memory feature, averaged over
-levels (PatchCore-style). The prediction is
+levels (PatchCore-style). In other words, one branch describes the image through the text, and the other
+localizes anomalies using the memory. The prediction is
 $c_{\text{pred}}=\beta_1c_{\text{zero}}+\beta_2c_{\text{few}}$ (and likewise for the map), with
-$\beta_1{=}\beta_2{=}0.5$.
+$\beta_1{=}\beta_2{=}0.5$. As can be seen, the $\beta$ values are fixed, giving each branch
+equal weight, and the scores are min-max scaled over the whole test set before averaging.
 
-\paragraph{Protocol.} The benchmark follows BMAD~\cite{bao2023bmad}: HIS (histopathology),
+\paragraph{Protocol.} The benchmark follows BMAD~\cite{bao2023bmad} (which is the standard approach with dealing 
+with medical anomaly detection across multiple modals): HIS (histopathology),
 ChestXray, OCT17 and RESC (retinal OCT), BrainMRI, LiverCT. HIS, ChestXray and OCT17 are image-level
 only. \emph{Few-shot}: $K$ labelled images (normal and abnormal, with masks) of the target dataset.
-\emph{Zero-shot}: leave-one-out, training on the other datasets and testing on the held-out one.
+\emph{Zero-shot}: leave-one-out (leave one of the datasets out), training on the other datasets and testing on the held-out one
+to see if the model can generalize.
 
 \section{Critical Analysis}
 \label{sec:critique}
@@ -174,15 +180,14 @@ only. \emph{Few-shot}: $K$ labelled images (normal and abnormal, with masks) of 
 \begin{itemize}
 \setlength\itemsep{0pt}
 \item \textbf{Well-matched design.} Freezing CLIP and training small residual adapters limits
-overfitting with $K\le16$ images, and the adapter outputs are fed forward, so levels are trained
-jointly. The paper's own ablation supports this: replacing adapters by independent projectors lowers
-zero-shot image AUC by 13.6 points on average (their Table~4), and the four-level ensemble (88.97)
-beats the best single level (88.84, Layer~2) in few-shot AC (their Table~5).
+overfitting with $K\le16$ images, and the levels are trained jointly. The paper's ablation supports
+this: independent projectors instead of adapters lower zero-shot image AUC by 13.6 points on average
+(their Table~4), and the four-level ensemble beats the best single level (their Table~5).
 \item \textbf{Broad evaluation.} Six datasets, five modalities, zero- and few-shot, image and pixel
 level, with consistent gains over April-GAN and WinCLIP.
-\item \textbf{Reproducible.} Public code, checkpoints and data; the released checkpoints give the
-reported numbers (Sec.~\ref{sec:repro}).
-\item \textbf{Light.} The adapters are small, so the method runs on a single consumer GPU.
+\item \textbf{Reproducible and light.} Public code, checkpoints and data; the released checkpoints
+give the reported numbers (Sec.~\ref{sec:repro}), and the adapters are small enough for a single
+consumer GPU.
 \end{itemize}
 
 \subsection{Weaknesses, assumptions and experimental limitations}
@@ -201,8 +206,8 @@ support images are read from a fixed file per dataset. Neither seed variance nor
 support images is measured, and no confidence intervals are given. Differences of one to two points,
 which several comparisons rest on, cannot be judged.
 \item \textbf{Transductive score fusion.} The branch scores are min-max scaled over the whole test
-set, then averaged with fixed weights 0.5/0.5. A deployed system sees one image at a time and has no
-test-set minimum or maximum; the weights are not tuned or ablated.
+set before averaging, which a deployed system, seeing one image at a time, cannot do; the weights
+are not tuned or ablated.
 \item \textbf{Paper and code differ.} The paper's Eq.~2 uses ReLU and $\gamma=0.1$; the code uses
 LeakyReLU and mixes $0.8x+0.1\,\text{seg}+0.1\,\text{det}$. The paper describes the image score as a
 maximum (Eqs.~4--5), while the code uses a mean for HIS/ChestXray/OCT17 and the maximum of the pixel
@@ -261,7 +266,7 @@ Trained (mine) & -- & -- & -- & 92.04 & -- & -- & -- \\
 \begin{figure}[t]
 \centering
 \begin{tikzpicture}
-\begin{axis}[width=\columnwidth,height=3.7cm,xlabel={Epoch},ylabel={Test \AUCi{} (\%)},
+\begin{axis}[width=\columnwidth,height=3.2cm,xlabel={Epoch},ylabel={Test \AUCi{} (\%)},
   xmin=0,xmax=49,ymin=87,ymax=95.5,grid=major,tick label style={font=\scriptsize},
   label style={font=\footnotesize},legend columns=-1,legend style={font=\tiny,at={(0.5,0.98)},anchor=north,/tikz/every even column/.append style={column sep=3pt}}]
 \addplot[blue!70!black,thick] table[x=epoch,y=img]{figures/brain_epochs.dat};
@@ -273,7 +278,7 @@ Trained (mine) & -- & -- & -- & 92.04 & -- & -- & -- \\
 \end{axis}
 \end{tikzpicture}
 \caption{My Brain training with the official script: test image AUC after each of the 50 epochs.
-The script keeps the epoch that maximises image plus pixel AUC on the test set.}
+The script keeps the epoch with the best image plus pixel AUC on the test set.}
 \label{fig:epochs}
 \end{figure}
 
@@ -290,9 +295,8 @@ blocks 6, 12, 18 and 24 in the code. Whether letting the attention layers themse
 (low-rank updates) transfers better to medical images has not been tested.
 
 \paragraph{Gap 3: the backbone.} CLIP was trained on natural images and captions, and the paper does
-not test whether a medical or newer vision-language model, or a size-matched control, does better.
-Adapter size and placement, $\gamma$, the loss weights and the number of shots and epochs are also
-not studied, so it is unclear which design choices matter.
+not test a medical or newer vision-language model, or a size-matched control. Adapter size and
+placement, $\gamma$, the loss weights, the shots and the epochs are also not studied.
 
 \section{Proposed Modification}
 \label{sec:modification}
@@ -319,7 +323,7 @@ much memory it saves; it was designed for large language models, so it may give 
 the baseline's training memory is already modest.
 
 \paragraph{Hyperparameter and design study.} Before changing the model I vary its existing design
-choices (Gap 3, Part 1 of Sec.~\ref{sec:plan}); this is cheap and shows which choices matter.
+choices (Gap 3, Part 1 of Sec.~\ref{sec:plan}).
 
 \paragraph{Backbone swap (fallback).} Replacing OpenAI CLIP by a medical or newer model such as
 BiomedCLIP~\cite{zhang2023biomedclip}, with an OpenAI ViT-B/16 as a size-matched control. The code
@@ -333,12 +337,11 @@ I do not know of a published result for this combination.
 \begin{itemize}
 \setlength\itemsep{0pt}
 \item \textbf{H1 (protocol).} Selecting the epoch on a held-out validation split instead of the test
-set lowers the mean test \AUCi{} of the same MVFA training by at least 1 point, averaged over $\ge3$
-seeds and $\ge2$ datasets. A first look at one run is in Sec.~\ref{sec:repro}.
-\item \textbf{H2 (LoRA).} Under the H1 protocol, adding rank-$r$ LoRA to the encoder attention
-projections raises mean test \AUCi{} over adapters-only MVFA by at least 1 point on average over the
-chosen datasets, at a trainable-parameter count within 25\% of the baseline. A result of no gain or
-a loss is also reportable.
+set lowers the mean test \AUCi{} by at least 1 point, averaged over $\ge3$ seeds and $\ge2$
+datasets (a first look at one run is in Sec.~\ref{sec:repro}).
+\item \textbf{H2 (LoRA).} Under the H1 protocol, rank-$r$ LoRA on the encoder attention projections
+raises mean test \AUCi{} over adapters-only MVFA by at least 1 point, at a trainable-parameter count
+within 25\% of the baseline. No gain or a loss is also reportable.
 \item \textbf{H3 (QLoRA).} Quantising the frozen encoder to 4-bit NF4 while keeping LoRA reduces
 peak training memory by at least 25\% against fp16 LoRA, with at most 1 point of mean \AUCi{} loss.
 \end{itemize}
@@ -370,7 +373,7 @@ map (AS).
 
 \paragraph{Metrics.} \AUCi{} and, where masks exist, \AUCp{}; mean and standard deviation over
 seeds, with a paired bootstrap confidence interval for the differences in H1 to H3. For H2 and H3 I
-also report trainable parameters, peak GPU memory and training time.
+also report trainable parameters, peak memory and training time.
 
 \paragraph{Experiments.} In two parts, following the course structure.
 \emph{Part 1, analysis of the pretrained design} (cheap): validation against test selection (H1),
@@ -381,16 +384,16 @@ parameter count (H2); fp16 LoRA against QLoRA (H3). If \texttt{peft} or \texttt{
 not install on the repository's old PyTorch stack, I write a small LoRA layer by hand; the backbone
 swap remains the fallback.
 
-\paragraph{Risks.} With four training images LoRA may overfit; training memory will rise; the released
+\paragraph{Risks.} With four training images LoRA may overfit; memory will rise; the released
 checkpoints cannot be reused; and time limits the number of seeds.
 
 \section{Conclusion}
 \label{sec:conclusion}
 
 MVFA-AD is a sensible, reproducible way to repurpose CLIP for medical anomaly detection, but its
-headline numbers rest on test-set checkpoint selection and a single seed, and it omits simple
-baselines. My work will first build an honest protocol with KNN and random baselines, then test LoRA
-(and QLoRA) against it. All experiments are still to be run.
+numbers rest on test-set checkpoint selection and a single seed, and it omits simple baselines. I
+will first build an honest protocol with KNN and random baselines, then test LoRA (and QLoRA)
+against it. All experiments are still to be run.
 
 
 {
