@@ -350,56 +350,50 @@ training the model on more data increases its performance.
 \label{sec:plan}
 
 \paragraph{Hypotheses.}
-The proposed numbers are assumptions, and will be adjusted by the actual runs.
+The proposed numbers are assumptions and will be adjusted after the actual runs.
 \begin{itemize}
 \setlength\itemsep{0pt}
 \item \textbf{H1 (protocol).}
 Choosing the epoch on a held-out validation split instead of the test set lowers the mean test \AUCi{}
-by at least 1 point, averaged over $\ge3$ seeds and $\ge2$ datasets, showing that the reported performance is
+by at least 1 point, averaged over $\ge3$ seeds and $\ge2$ datasets, which would show that the reported performance is
 inflated (a first look at one run is in Sec.~\ref{sec:repro}).
-\item \textbf{H2 (LoRA/QLoRA).} 
+\item \textbf{H2 (LoRA/QLoRA).}
 Under the H1 protocol, rank-$r$ LoRA and QLoRA on the encoder attention projections raise the performance
 on the main test \AUCi{} over adapters-only MVFA by at least 1 point, at a trainable parameter count
-within a quarter of the baseline's. No gain or even a loss is possible.
-\item \textbf{H3 (Dataset).}
+within a quarter of the baseline's. No gain, or even a loss, is possible.
+\item \textbf{H3 (dataset).}
 If I increase the dataset, I expect an increase in the \AUCi{}, since more data
-should give a better performing model.
+should give a better-performing model.
 \end{itemize}
 
 \paragraph{Baselines.}
 \begin{enumerate}
 \setlength\itemsep{0pt}
 \item \emph{Original MVFA}: the released checkpoints against my own run.
-\item \emph{MVFA, honest protocol}: validation selection and seeds; the baseline for H2 and H3.
-\item \emph{KNN}: nearest-normal cosine distance on frozen, \emph{unadapted} CLIP patch features of
+\item \emph{MVFA, honest protocol}: validation split and seeds.
+\item \emph{KNN}: nearest-normal cosine distance on vanilla, \emph{unadapted} CLIP patch features of
 the $K{=}4$ normal images; no training, no text.
-\item \emph{Random}: uniform random scores (expected AUC about 50).
+\item \emph{Random}: uniform random scores.
 \end{enumerate}
-I will confirm the KNN and random definitions with the instructor.
 
-\paragraph{Datasets.} The authors' preprocessed BMAD copies, cheapest first: OCT17, BrainMRI, RESC,
-LiverCT; HIS and ChestXray use released checkpoints only (ChestXray takes too long to train for my
-compute). The validation split comes from the training pool, never the test set.
+\paragraph{Datasets.}
+The authors' preprocessed BMAD copies, using the least demanding datasets first: OCT17, BrainMRI, RESC,
+LiverCT. The validation split comes from the training partition, never the test split.
 
-\paragraph{Metrics.} \AUCi{} and, where masks exist, \AUCp{}; mean and standard deviation over
-seeds, with a paired bootstrap confidence interval for the differences in H1 to H3. For H2 I also
-report trainable parameters, peak memory and training time.
+\paragraph{Metrics.}
+\AUCi{} and \AUCp{}, with the mean and standard deviation over seeds and confidence intervals. I also report
+trainable parameters, peak memory and training time.
 
-\paragraph{Experiments.} In two parts, following the course structure. \emph{Part 1, analysis of the
-pretrained design} (cheap): validation against test selection (H1), seed and support-set variance,
-and sensitivity to $\gamma$, $\beta$, the loss weights $\lambda_i$, adapter width and placement, the
-shots and the epochs. \emph{Part 2, design change}: LoRA and QLoRA variants (H2) and more data (H3).
-If \texttt{peft} will not install on the old stack, I write a LoRA layer by hand.
-
-\paragraph{Risks.} LoRA may overfit with four training images, and time limits the seeds.
+\paragraph{Risks.} LoRA/QLoRA may overfit with four training images, time limits the seeds, and finding more data
+could prove challenging.
 
 \section{Conclusion}
 \label{sec:conclusion}
 
-MVFA-AD is a sensible, reproducible way to repurpose CLIP for medical anomaly detection, but its
-numbers rest on test-set checkpoint selection and a single seed, and it omits simple baselines. I
-will first build an honest protocol with KNN and random baselines, then run a set of experiments
-against it.
+MVFA-AD is a logical and easy way to repurpose a general-purpose VLM for medical anomaly detection, but its
+numbers are optimistic and are not compared to simple baselines. I will build an honest evaluation
+and test whether any new techniques improve the model through experimentation.
+
 
 
 {
@@ -414,10 +408,9 @@ against it.
 \onecolumn
 \section*{Declarations (outside the 5-page limit)}
 \paragraph{Declaration of AI tool use.}
-\todo{Fill in and verify before submission: tool name and exact version, purpose, extent,
-verification.} Claude Code (Anthropic), model Claude Sonnet 5.5 (\texttt{claude-sonnet-5-5}), was
-used to help read the paper and the official code, to run the reproduction, and to draft this report from the author's notes. Every number in this
-report was checked by the author against the run logs and the paper, and the code claims in
+Claude Code (Anthropic), model Claude Sonnet 5.5 (\texttt{claude-sonnet-5-5}), was
+used to help read the paper and the official code, to run the reproduction, and to draft this reports structure and act as a grammarly substitute
+for professionalism. Every number in this report was checked by the author against the run logs and the paper, and the code claims in
 Sec.~\ref{sec:critique} were checked against the released code. Proposed
 experiments have not been run.
 
