@@ -49,9 +49,10 @@ official code and its released checkpoints to check the reported results. The re
 weaknesses: the released training script keeps the epoch that scores best on the \emph{test} set,
 only one seed and one fixed support set are used, the two branches are fused with test-set min-max
 scaling, the backbone is a general-purpose CLIP, and no KNN or random baseline is reported. I
-propose (i) a validation-split, multi-seed experiment and (ii) low-rank adaptation (LoRA) of the
-encoder, with QLoRA as a memory-saving variant that uses quantization, each tied to a measurable hypothesis. This report is
-a plan: none of these experiments have been completed just yet.
+propose (i) a validation-split, multi-seed protocol and (ii) a set of experiments (design choices,
+LoRA and QLoRA on the encoder, more data) to see what improves the model's confidence and
+performance, each tied to a measurable hypothesis. This report is a plan: none of these experiments
+have been completed just yet.
 \end{abstract}
 
 \section{Problem and Motivation}
@@ -317,92 +318,88 @@ not experimented with.
 \section{Proposed Modification}
 \label{sec:modification}
 Everything below is a plan; none of it has been run. The choice among the proposal's candidates stays open
-until the first results.
+until the first results. The contribution is the honest protocol plus a set of experiments; none of them
+is assumed to be the fix, since the problem was never the number of trainable weights.
 
 \paragraph{Protocol fix (baseline for everything else).} Hold out part of the data for validation,
 pick the epoch on it, and report the test set once. Then repeat this over several seeds. This way I
 change how the model is trained without changing the architecture, and I have an honest baseline to
 compare against.
 
-\paragraph{LoRA on the CLIP image encoder (main modification).} Low-rank
+\paragraph{LoRA and QLoRA on the CLIP image encoder (an experiment).} Low-rank
 adaptation~\cite{hu2022lora} keeps a frozen weight $W$ and learns $W+\tfrac{\alpha}{r}BA$ with
-$B\in\mathbb{R}^{d\times r}$, $A\in\mathbb{R}^{r\times d}$, $r\ll d$. I add such updates to the
-attention projections of the last $n$ blocks (or all blocks), keeping the MVFA adapters, losses, text
-branch and two-branch test unchanged. Unlike MVFA, which only inserts modules \emph{between} blocks,
-this changes the attention itself. Variants: adapters only (baseline), LoRA only and both, at a
-matched number of trainable parameters; rank $r\in\{4,8,16\}$; number of blocks.
-
-\paragraph{QLoRA as a variant.} QLoRA~\cite{dettmers2023qlora} stores the frozen weights in 4-bit
+$B\in\mathbb{R}^{d\times r}$, $A\in\mathbb{R}^{r\times d}$, $r\ll d$. I will add this modification to the attention projections at the last $n$ blocks (or all blocks, perhaps),
+keeping the MVFA adapters, losses, text branch, and two-branch test unmodified. Unlike the MVFA work,
+which only inserts adapters between blocks, this changes the attention itself. It tests whether that
+makes any difference, not whether more trainable weights help.
+Possible variants are: vanilla MVFA, LoRA only and both, at a matched number of trainable parameters;
+rank $r\in\{4,8,16\}$; number of blocks. QLoRA~\cite{dettmers2023qlora} stores the frozen weights in 4-bit
 NF4 and trains LoRA matrices in higher precision. I test how much AUC quantisation costs and how
-much memory it saves; it was designed for large language models, so it may give little gain.
+much memory it saves. It was originally designed for LLMs, but it could translate to some gains here.
 
-\paragraph{Hyperparameter and design study.} Before changing the model, I vary its existing design
-choices (Part 1 of Sec.~\ref{sec:plan}).
+\paragraph{Backbone swap (fallback).} I could swap the initial OpenAI CLIP for a newer vision-language model or a domain-specific model
+such as BiomedCLIP~\cite{zhang2023biomedclip}, with an OpenAI ViT-B/16 as a size-matched control. The code
+is tied to ViT-L/14, so this is a more significant change.
 
-\paragraph{Backbone swap (fallback).} Replacing OpenAI CLIP with a medical or newer model such as
-BiomedCLIP~\cite{zhang2023biomedclip}, with an OpenAI ViT-B/16 as a size-matched control. The code
-is tied to ViT-L/14, so this is a larger change; I keep it as the alternative if LoRA is blocked.
+\paragraph{Expanded Dataset (if possible to find).} I could expand the dataset by using any labelled data for medical anomaly detection that has been
+released after the initial paper's publication. If there is more data to use, I can test whether
+training the model on more data increases its performance.
+
 
 \section{Experimental Plan}
 \label{sec:plan}
 
-\paragraph{Hypotheses.} Thresholds are provisional and will be fixed before the final runs.
+\paragraph{Hypotheses.}
+The proposed numbers are assumptions, and will be adjusted by the actual runs.
 \begin{itemize}
 \setlength\itemsep{0pt}
-\item \textbf{H1 (protocol).} Selecting the epoch on a held-out validation split instead of the test
-set lowers the mean test \AUCi{} by at least 1 point, averaged over $\ge3$ seeds and $\ge2$
-datasets (a first look at one run is in Sec.~\ref{sec:repro}).
-\item \textbf{H2 (LoRA).} Under the H1 protocol, rank-$r$ LoRA on the encoder attention projections
-raises mean test \AUCi{} over adapters-only MVFA by at least 1 point, at a trainable-parameter count
-within 25\% of the baseline. No gain or a loss is also reportable.
-\item \textbf{H3 (QLoRA).} Quantising the frozen encoder to 4-bit NF4 while keeping LoRA reduces
-peak training memory by at least 25\% against fp16 LoRA, with at most 1 point of mean \AUCi{} loss.
+\item \textbf{H1 (protocol).}
+Choosing the epoch on a held-out validation split instead of the test set lowers the mean test \AUCi{}
+by at least 1 point, averaged over $\ge3$ seeds and $\ge2$ datasets, showing that the reported performance is
+inflated (a first look at one run is in Sec.~\ref{sec:repro}).
+\item \textbf{H2 (LoRA/QLoRA).} 
+Under the H1 protocol, rank-$r$ LoRA and QLoRA on the encoder attention projections raise the performance
+on the main test \AUCi{} over adapters-only MVFA by at least 1 point, at a trainable parameter count
+within a quarter of the baseline's. No gain or even a loss is possible.
+\item \textbf{H3 (Dataset).}
+If I increase the dataset, I expect an increase in the \AUCi{}, since more data
+should give a better performing model.
 \end{itemize}
 
 \paragraph{Baselines.}
 \begin{enumerate}
 \setlength\itemsep{0pt}
-\item \emph{Original MVFA}: the released checkpoints (tested) and my own training with the original
-protocol.
-\item \emph{MVFA, honest protocol}: same code with validation selection and seeds; the baseline for
-H2 and H3.
-\item \emph{KNN baseline}: nearest-normal cosine distance on frozen, \emph{unadapted} CLIP patch
-features of the $K{=}4$ normal support images, scored as in the few-shot branch; no training and no
-text. It tests what the adapters add on top of CLIP.
-\item \emph{Random baseline}: uniform random scores per image and pixel (expected AUC about 50).
+\item \emph{Original MVFA}: the released checkpoints against my own run.
+\item \emph{MVFA, honest protocol}: validation selection and seeds; the baseline for H2 and H3.
+\item \emph{KNN}: nearest-normal cosine distance on frozen, \emph{unadapted} CLIP patch features of
+the $K{=}4$ normal images; no training, no text.
+\item \emph{Random}: uniform random scores (expected AUC about 50).
 \end{enumerate}
-What counts as KNN and random baselines here is to be confirmed with the instructor.
+I will confirm the KNN and random definitions with the instructor.
 
 \paragraph{Datasets.} The authors' preprocessed BMAD copies, cheapest first: OCT17, BrainMRI, RESC,
-LiverCT. HIS and ChestXray use released checkpoints only (ChestXray takes too long to train for my
-compute). The validation split comes from the training pool, never the test set; its exact
-construction is to be fixed.
-
-\paragraph{Input and output.} Input: a medical image ($240{\times}240$), the object name for the
-text prompts and $K{=}4$ labelled support images. Output: an image-level score (AC) and a pixel-level
-map (AS).
+LiverCT; HIS and ChestXray use released checkpoints only (ChestXray takes too long to train for my
+compute). The validation split comes from the training pool, never the test set.
 
 \paragraph{Metrics.} \AUCi{} and, where masks exist, \AUCp{}; mean and standard deviation over
-seeds, with a paired bootstrap confidence interval for the differences in H1 to H3. For H2 and H3 I
-also report trainable parameters, peak memory and training time.
+seeds, with a paired bootstrap confidence interval for the differences in H1 to H3. For H2 I also
+report trainable parameters, peak memory and training time.
 
-\paragraph{Experiments.} In two parts, following the course structure.
-\emph{Part 1, analysis of the pretrained design} (cheap): validation against test selection (H1),
-seed and support-set variance, and sensitivity to $\gamma$, $\beta$, the loss weights $\lambda_i$,
-adapter width and placement, the shots and the epochs. \emph{Part 2, design change}: LoRA ranks
-$\{4,8,16\}$ on the last 6 or all 24 blocks; adapters only, LoRA only and both at matched parameter
-count (H2); fp16 LoRA against QLoRA (H3). If \texttt{peft} or \texttt{bitsandbytes} will not install
-on the repository's old stack, I write a small LoRA layer by hand.
+\paragraph{Experiments.} In two parts, following the course structure. \emph{Part 1, analysis of the
+pretrained design} (cheap): validation against test selection (H1), seed and support-set variance,
+and sensitivity to $\gamma$, $\beta$, the loss weights $\lambda_i$, adapter width and placement, the
+shots and the epochs. \emph{Part 2, design change}: LoRA and QLoRA variants (H2) and more data (H3).
+If \texttt{peft} will not install on the old stack, I write a LoRA layer by hand.
 
-\paragraph{Risks.} With four training images LoRA may overfit; memory will rise; the released
-checkpoints cannot be reused; and time limits the seeds.
+\paragraph{Risks.} LoRA may overfit with four training images, and time limits the seeds.
 
 \section{Conclusion}
 \label{sec:conclusion}
 
 MVFA-AD is a sensible, reproducible way to repurpose CLIP for medical anomaly detection, but its
 numbers rest on test-set checkpoint selection and a single seed, and it omits simple baselines. I
-will first build an honest protocol with KNN and random baselines, then test LoRA and QLoRA.
+will first build an honest protocol with KNN and random baselines, then run a set of experiments
+against it.
 
 
 {
