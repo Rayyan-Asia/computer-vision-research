@@ -169,7 +169,7 @@ equal weight, and the scores are min-max scaled over the whole test set before a
 \paragraph{Protocol.} The benchmark follows BMAD~\cite{bao2023bmad} (which is the standard approach with dealing 
 with medical anomaly detection across multiple modals): HIS (histopathology),
 ChestXray, OCT17 and RESC (retinal OCT), BrainMRI, LiverCT. HIS, ChestXray and OCT17 are image-level
-only. \emph{Few-shot}: $K$ labelled images (normal and abnormal, with masks) of the target dataset.
+only. \emph{Few-shot}: $K$ normal and $K$ abnormal labelled images (with masks where they exist) of the target dataset.
 \emph{Zero-shot}: leave-one-out (leave one of the datasets out), training on the other datasets and testing on the held-out one
 to see if the model can generalize.
 
@@ -198,8 +198,8 @@ I checked items 1 to 4 against the released code and items 5 to 8 against the pa
 \setlength\itemsep{0pt}
 \item \textbf{Model selection on the test set.} In \texttt{train\_few.py}, \texttt{test()} is called
 on the test set in every epoch, but only the epoch with the best score is kept. The score is
-calculated as \AUCi{}+\AUCp{} for datasets with masks and \AUCi{} otherwise. No validation split
-exists. In my Brain (brain MRI) run the test score changes significantly from epoch to epoch, and
+calculated as \AUCi{}+\AUCp{} for datasets with masks and \AUCi{} otherwise. The data has a separate \texttt{valid}
+folder, but the script only uses it to draw the support images, never to pick the epoch. In my Brain (brain MRI) run the test score changes significantly from epoch to epoch, and
 the
 persisted epoch scores above the epoch average (Fig.~\ref{fig:epochs}, Sec.~\ref{sec:repro}). This
 comes from one run, so the full effect is not established, but the paper does seem to report
@@ -377,8 +377,8 @@ the $K{=}4$ normal images; no training, no text. It shows if the adapters beat u
 
 \paragraph{Datasets.}
 The authors' preprocessed BMAD copies, cheapest first (by estimated training time): OCT17, RESC,
-LiverCT, BrainMRI. The validation split comes from the training partition, never the test split. Where its
-abnormal images come from I still need to check in the code.
+LiverCT, BrainMRI. The validation images come from the \texttt{valid} folder (normal and abnormal), without the support images,
+never from the test split; I still need to check how many it has.
 
 \paragraph{Metrics.}
 \AUCi{} and \AUCp{}, with the mean and standard deviation over seeds and paired bootstrap confidence intervals. I also report
